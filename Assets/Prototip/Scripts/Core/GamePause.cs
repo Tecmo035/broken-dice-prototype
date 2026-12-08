@@ -11,8 +11,13 @@ using UnityEngine;
 /// </summary>
 public static class GamePause
 {
+    private static float unpausedTimeScale = 1f;
+
     /// <summary>Oyun şu anda duraklatılmış mı?</summary>
     public static bool Paused { get; private set; }
+
+    /// <summary>Duraklatma dışındaki etkin zaman hızı (varsayılan 1).</summary>
+    public static float UnpausedTimeScale => unpausedTimeScale;
 
     /// <summary>Duraklatma durumunun son değiştiği kare (Time.frameCount).</summary>
     public static int LastChangeFrame { get; private set; } = -1;
@@ -31,25 +36,41 @@ public static class GamePause
     /// <summary>Duraklatma durumunu değiştirdiğinde tetiklenir.</summary>
     public static event Action<bool> OnChanged;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatic()
+    {
+        Paused = false;
+        LastChangeFrame = -1;
+        unpausedTimeScale = 1f;
+        OnChanged = null;
+    }
+
+    /// <summary>Hata ayıklama: duraklatma kapalıyken uygulanacak zaman ölçeğini ayarlar.</summary>
+    public static void DebugSetTimeScale(float scale)
+    {
+        unpausedTimeScale = Mathf.Clamp(scale, 0.1f, 4f);
+        if (!Paused) Time.timeScale = unpausedTimeScale;
+    }
+
     public static void Set(bool paused)
     {
         if (Paused == paused) return;
 
         Paused = paused;
         LastChangeFrame = Time.frameCount;
-        Time.timeScale = paused ? 0f : 1f;
+        Time.timeScale = paused ? 0f : unpausedTimeScale;
         OnChanged?.Invoke(paused);
     }
 
     /// <summary>
     /// Koşu geçişlerinde çağrılır: duraklatma ve hit-stop ne durumda olursa olsun
-    /// oyunu normal hıza döndürür.
+    /// oyunu etkin zaman hızına döndürür.
     /// </summary>
     public static void ForceResume()
     {
         bool wasPaused = Paused;
         Paused = false;
-        Time.timeScale = 1f;
+        Time.timeScale = unpausedTimeScale;
 
         if (!wasPaused) return;
 

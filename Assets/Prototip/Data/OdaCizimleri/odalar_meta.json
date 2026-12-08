@@ -1,0 +1,1706 @@
+[
+  {
+    "id": "Siginak",
+    "ad": "Sığınak — kat planı",
+    "tip": "Siginak",
+    "boyut": null,
+    "genislik": 47,
+    "yukseklik": 24,
+    "yurunebilir_alan": 829,
+    "kesikler": [],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [],
+    "giris_guney": null,
+    "diyar": "Ortak",
+    "notlar": [
+      "Ana salon: 32 × 24 (kuzey yarısı 32 × 12, güney yarısı 27 × 12)",
+      "Giriş koridoru: 12 × 4",
+      "Kostüm odası: 10 × 8, koridora ve salona birer kapı",
+      "Kilitli niş: 6 × 3",
+      "İç kapılar: 3 kare geniş (sarı)",
+      "Toplam sınır kutusu: 47 × 24 (eski Sığınak 26 × 26)",
+      "Alt soldaki figür ve uzun kapı: Tüccar ve dükkân kapısı",
+      "Parça Sunağı, Tanrısal Zar ile birleşti: toplanan parçalar oraya konur",
+      "Kor: salonun ortasında, Tanrısal Zar'ın yanında",
+      "Fısıltı Ruhu: kostüm odasında",
+      "Maskeli Yabancı: kilitli niş, zindanda bulununca açılır",
+      "Zindan girişi doğu duvarında: kameranın gördüğü duvar, en çok görsel detay burada",
+      "Kuzey yukarıda. Kamera güneybatıdan bakar; güney ve batı kenarları alçak tutulmalı."
+    ]
+  },
+  {
+    "id": "1A",
+    "ad": "1A · Çentikli dikdörtgen",
+    "tip": "Normal",
+    "boyut": "küçük",
+    "genislik": 28,
+    "yukseklik": 24,
+    "yurunebilir_alan": 600,
+    "kesikler": [
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        6
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        5,
+        9
+      ],
+      [
+        19,
+        23
+      ]
+    ],
+    "giris_guney": [
+      12,
+      16
+    ],
+    "diyar": "Ortak",
+    "notlar": []
+  },
+  {
+    "id": "1B",
+    "ad": "1B · Çentikli dikdörtgen",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 32,
+    "yukseklik": 28,
+    "yurunebilir_alan": 768,
+    "kesikler": [
+      [
+        8,
+        6
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        22,
+        26
+      ]
+    ],
+    "giris_guney": [
+      14,
+      18
+    ],
+    "diyar": "Ortak",
+    "notlar": []
+  },
+  {
+    "id": "1C",
+    "ad": "1C · Çentikli dikdörtgen",
+    "tip": "Normal",
+    "boyut": "orta, asimetrik",
+    "genislik": 36,
+    "yukseklik": 28,
+    "yurunebilir_alan": 884,
+    "kesikler": [
+      [
+        6,
+        10
+      ],
+      [
+        8,
+        8
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": []
+  },
+  {
+    "id": "1D",
+    "ad": "1D · Çentikli dikdörtgen",
+    "tip": "Normal",
+    "boyut": "büyük, düzensiz",
+    "genislik": 34,
+    "yukseklik": 30,
+    "yurunebilir_alan": 884,
+    "kesikler": [
+      [
+        10,
+        8
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        8
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        24,
+        28
+      ]
+    ],
+    "giris_guney": [
+      15,
+      19
+    ],
+    "diyar": "Ortak",
+    "notlar": []
+  },
+  {
+    "id": "1E",
+    "ad": "1E · Çentikli dikdörtgen",
+    "tip": "Normal",
+    "boyut": "orta, dört küçük köşe",
+    "genislik": 30,
+    "yukseklik": 26,
+    "yurunebilir_alan": 716,
+    "kesikler": [
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        5,
+        9
+      ],
+      [
+        21,
+        25
+      ]
+    ],
+    "giris_guney": [
+      13,
+      17
+    ],
+    "diyar": "Ortak",
+    "notlar": []
+  },
+  {
+    "id": "1F",
+    "ad": "1F · Çentikli dikdörtgen",
+    "tip": "Normal",
+    "boyut": "büyük, girintili",
+    "genislik": 38,
+    "yukseklik": 30,
+    "yurunebilir_alan": 972,
+    "kesikler": [
+      [
+        12,
+        6
+      ],
+      [
+        6,
+        12
+      ],
+      [
+        6,
+        4
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        27,
+        31
+      ]
+    ],
+    "giris_guney": [
+      17,
+      21
+    ],
+    "diyar": "Ortak",
+    "notlar": []
+  },
+  {
+    "id": "2A",
+    "ad": "2A · L",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 32,
+    "yukseklik": 28,
+    "yurunebilir_alan": 704,
+    "kesikler": [
+      [
+        12,
+        16
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        22,
+        26
+      ]
+    ],
+    "giris_guney": [
+      14,
+      18
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Batı kol 20 kare, kuzey kol 12 kare geniş"
+    ]
+  },
+  {
+    "id": "2B",
+    "ad": "2B · L",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 900,
+    "kesikler": [
+      [
+        14,
+        18
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Batı kol 22 kare, kuzey kol 14 kare geniş"
+    ]
+  },
+  {
+    "id": "2C",
+    "ad": "2C · L (ayna)",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 36,
+    "yukseklik": 28,
+    "yurunebilir_alan": 784,
+    "kesikler": [
+      [
+        14,
+        16
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Doğu kol 22 kare, kuzey kol 12 kare geniş"
+    ]
+  },
+  {
+    "id": "2D",
+    "ad": "2D · L (uzun)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 32,
+    "yurunebilir_alan": 960,
+    "kesikler": [
+      [
+        16,
+        20
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Batı kol 24 kare, kuzey kol 12 kare geniş",
+      "En uzun yürüme yolu"
+    ]
+  },
+  {
+    "id": "2E",
+    "ad": "2E · L (ayna, derin)",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 34,
+    "yukseklik": 30,
+    "yurunebilir_alan": 804,
+    "kesikler": [
+      [
+        12,
+        18
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        24,
+        28
+      ]
+    ],
+    "giris_guney": [
+      15,
+      19
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Doğu kol 22 kare, kuzey kol 12 kare geniş"
+    ]
+  },
+  {
+    "id": "2F",
+    "ad": "2F · L (kalın)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 38,
+    "yukseklik": 34,
+    "yurunebilir_alan": 1124,
+    "kesikler": [
+      [
+        12,
+        14
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        27,
+        31
+      ]
+    ],
+    "giris_guney": [
+      17,
+      21
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Batı kol 26 kare, kuzey kol 20 kare geniş",
+      "Geniş kollar, kalabalık dalgaya uygun"
+    ]
+  },
+  {
+    "id": "3A",
+    "ad": "3A · U",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 32,
+    "yukseklik": 28,
+    "yurunebilir_alan": 784,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        8,
+        14
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        22,
+        26
+      ]
+    ],
+    "giris_guney": [
+      14,
+      18
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Kollar 12 kare, alt bant 14 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "3B",
+    "ad": "3B · U",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 36,
+    "yukseklik": 30,
+    "yurunebilir_alan": 888,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        12,
+        16
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Kollar 12 kare, alt bant 14 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "3C",
+    "ad": "3C · U",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 34,
+    "yurunebilir_alan": 1108,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        14,
+        18
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Kollar 13 kare, alt bant 16 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "3D",
+    "ad": "3D · U (sığ)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1032,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        12,
+        10
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Alt alan 22 kare derin, kısa kollar"
+    ]
+  },
+  {
+    "id": "3E",
+    "ad": "3E · U",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 34,
+    "yukseklik": 30,
+    "yurunebilir_alan": 900,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        10,
+        12
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        24,
+        28
+      ]
+    ],
+    "giris_guney": [
+      15,
+      19
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Kollar 12 kare, alt bant 18 kare"
+    ]
+  },
+  {
+    "id": "3F",
+    "ad": "3F · U (geniş)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1084,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        14,
+        14
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Kollar 13 kare, alt bant 18 kare"
+    ]
+  },
+  {
+    "id": "4A",
+    "ad": "4A · İki ada + köprü",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 32,
+    "yukseklik": 30,
+    "yurunebilir_alan": 792,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        32,
+        6
+      ]
+    ],
+    "kopru": {
+      "adet": 1,
+      "genislik": 4
+    },
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        22,
+        26
+      ]
+    ],
+    "giris_guney": [
+      14,
+      18
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Güney ada 12, şerit 6, kuzey ada 12",
+      "Ortada tek köprü"
+    ]
+  },
+  {
+    "id": "4B",
+    "ad": "4B · İki ada + köprü",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 928,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        36,
+        8
+      ]
+    ],
+    "kopru": {
+      "adet": 2,
+      "genislik": 4
+    },
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Güney ada 12, şerit 8, kuzey ada 12",
+      "İki köprü, kapıların altında",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "4C",
+    "ad": "4C · İki ada + köprü",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 36,
+    "yukseklik": 34,
+    "yurunebilir_alan": 1032,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        36,
+        6
+      ]
+    ],
+    "kopru": {
+      "adet": 1,
+      "genislik": 4
+    },
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Güney ada 14, şerit 6, kuzey ada 14",
+      "Batıda tek köprü, oyuncuyu dolaştırır",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "4D",
+    "ad": "4D · Üç ada + köprü",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 34,
+    "yurunebilir_alan": 1072,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        40,
+        4
+      ],
+      [
+        40,
+        4
+      ]
+    ],
+    "kopru": {
+      "adet": 2,
+      "genislik": 4
+    },
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Adalar 10 / 6 / 10, şeritler 4",
+      "Zikzak: alt köprü doğuda, üst köprü batıda"
+    ]
+  },
+  {
+    "id": "4E",
+    "ad": "4E · İki ada + köprü",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 34,
+    "yukseklik": 30,
+    "yurunebilir_alan": 864,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        34,
+        6
+      ]
+    ],
+    "kopru": {
+      "adet": 2,
+      "genislik": 4
+    },
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        24,
+        28
+      ]
+    ],
+    "giris_guney": [
+      15,
+      19
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Güney ada 12, şerit 6, kuzey ada 12",
+      "Kenarlarda iki köprü, orta kapalı",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "4F",
+    "ad": "4F · İki ada + adacık",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 38,
+    "yukseklik": 34,
+    "yurunebilir_alan": 976,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        38,
+        10
+      ]
+    ],
+    "kopru": {
+      "adet": 3,
+      "genislik": 4
+    },
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        27,
+        31
+      ]
+    ],
+    "giris_guney": [
+      17,
+      21
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Güney ada 12, şerit 10, kuzey ada 12",
+      "Şeridin ortasında 10 × 4 adacık, iki kısa köprü"
+    ]
+  },
+  {
+    "id": "5A",
+    "ad": "5A · T",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 32,
+    "yukseklik": 28,
+    "yurunebilir_alan": 696,
+    "kesikler": [
+      [
+        10,
+        10
+      ],
+      [
+        10,
+        10
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        22,
+        26
+      ]
+    ],
+    "giris_guney": [
+      14,
+      18
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Sap 12 kare geniş, 10 kare uzun"
+    ]
+  },
+  {
+    "id": "5B",
+    "ad": "5B · T",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 36,
+    "yukseklik": 30,
+    "yurunebilir_alan": 792,
+    "kesikler": [
+      [
+        12,
+        12
+      ],
+      [
+        12,
+        12
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Sap 12 kare geniş, 12 kare uzun"
+    ]
+  },
+  {
+    "id": "5C",
+    "ad": "5C · T (kaymış sap)",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 888,
+    "kesikler": [
+      [
+        8,
+        12
+      ],
+      [
+        14,
+        12
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Sap 14 kare geniş, batıya kaymış"
+    ]
+  },
+  {
+    "id": "5D",
+    "ad": "5D · T",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1000,
+    "kesikler": [
+      [
+        14,
+        10
+      ],
+      [
+        14,
+        10
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Sap 12 kare geniş, 10 kare uzun"
+    ]
+  },
+  {
+    "id": "5E",
+    "ad": "5E · T (kalın sap)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 38,
+    "yukseklik": 30,
+    "yurunebilir_alan": 980,
+    "kesikler": [
+      [
+        10,
+        8
+      ],
+      [
+        10,
+        8
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        27,
+        31
+      ]
+    ],
+    "giris_guney": [
+      17,
+      21
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Sap 18 kare geniş, 8 kare uzun"
+    ]
+  },
+  {
+    "id": "5F",
+    "ad": "5F · T (uzun sap)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 34,
+    "yurunebilir_alan": 912,
+    "kesikler": [
+      [
+        14,
+        16
+      ],
+      [
+        14,
+        16
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Sap 12 kare geniş, 16 kare uzun",
+      "Girişte uzun bir yaklaşma yolu"
+    ]
+  },
+  {
+    "id": "6A",
+    "ad": "6A · Halka",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 32,
+    "yukseklik": 28,
+    "yurunebilir_alan": 776,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        12,
+        10
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        22,
+        26
+      ]
+    ],
+    "giris_guney": [
+      14,
+      18
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Halka: yanlar 10, üst/alt 9 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "6B",
+    "ad": "6B · Halka",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 984,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        14,
+        12
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Halka: yanlar 11, üst/alt 10 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "6C",
+    "ad": "6C · Halka",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 40,
+    "yukseklik": 34,
+    "yurunebilir_alan": 1136,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        16,
+        14
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        8,
+        12
+      ],
+      [
+        28,
+        32
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Halka: yanlar 12, üst/alt 10 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "6D",
+    "ad": "6D · Çift halka",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 36,
+    "yukseklik": 30,
+    "yurunebilir_alan": 960,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        6,
+        10
+      ],
+      [
+        6,
+        10
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        25,
+        29
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "İki havuz, aralarında 4 kare geçit"
+    ]
+  },
+  {
+    "id": "6E",
+    "ad": "6E · Halka (boşluklu)",
+    "tip": "Normal",
+    "boyut": "orta",
+    "genislik": 34,
+    "yukseklik": 30,
+    "yurunebilir_alan": 900,
+    "kesikler": [
+      [
+        12,
+        10
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        6,
+        10
+      ],
+      [
+        24,
+        28
+      ]
+    ],
+    "giris_guney": [
+      15,
+      19
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Ortada tehlike yerine uçurum",
+      "Halka: yanlar 11, üst/alt 10 kare",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "6F",
+    "ad": "6F · Halka (köşeli)",
+    "tip": "Normal",
+    "boyut": "büyük",
+    "genislik": 38,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1024,
+    "kesikler": [
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        6
+      ]
+    ],
+    "tehlikeler": [
+      [
+        12,
+        10
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        7,
+        11
+      ],
+      [
+        27,
+        31
+      ]
+    ],
+    "giris_guney": [
+      17,
+      21
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Ortada tehlike, güney köşeler kesik",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "E1",
+    "ad": "E1 · Elit · çentikli",
+    "tip": "Elit",
+    "boyut": null,
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1048,
+    "kesikler": [
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        16,
+        20
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Mahzen",
+    "notlar": [
+      "Mahzen elit ölçüsü",
+      "Engeller için geniş açık alan"
+    ]
+  },
+  {
+    "id": "E2",
+    "ad": "E2 · Elit · halka",
+    "tip": "Elit",
+    "boyut": null,
+    "genislik": 40,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1184,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        12,
+        8
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        18,
+        22
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Orman",
+    "notlar": [
+      "Orman elit ölçüsü",
+      "Elitin etrafında dönülen arena",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "E3",
+    "ad": "E3 · Elit · yan havuzlar",
+    "tip": "Elit",
+    "boyut": null,
+    "genislik": 36,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1008,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        6,
+        12
+      ],
+      [
+        6,
+        12
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        16,
+        20
+      ]
+    ],
+    "giris_guney": [
+      16,
+      20
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Ortada 12 kare geniş savaş koridoru"
+    ]
+  },
+  {
+    "id": "E4",
+    "ad": "E4 · Elit · L",
+    "tip": "Elit",
+    "boyut": null,
+    "genislik": 38,
+    "yukseklik": 32,
+    "yurunebilir_alan": 1072,
+    "kesikler": [
+      [
+        12,
+        12
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        17,
+        21
+      ]
+    ],
+    "giris_guney": [
+      17,
+      21
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Batı kol 26, kuzey kol 20 kare geniş"
+    ]
+  },
+  {
+    "id": "B1",
+    "ad": "B1 · Boss · sekizgen",
+    "tip": "Boss",
+    "boyut": null,
+    "genislik": 40,
+    "yukseklik": 34,
+    "yurunebilir_alan": 1216,
+    "kesikler": [
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        6
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        18,
+        22
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Mahzen",
+    "notlar": [
+      "Mahzen boss ölçüsü",
+      "Köşeler kesik, sekizgen his"
+    ]
+  },
+  {
+    "id": "B2",
+    "ad": "B2 · Boss · açık arena",
+    "tip": "Boss",
+    "boyut": null,
+    "genislik": 42,
+    "yukseklik": 36,
+    "yurunebilir_alan": 1448,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        19,
+        23
+      ]
+    ],
+    "giris_guney": [
+      19,
+      23
+    ],
+    "diyar": "Orman",
+    "notlar": [
+      "Orman boss ölçüsü, Cadı ışınlandığı için açık",
+      "Köşelerde dört küçük göl"
+    ]
+  },
+  {
+    "id": "B3",
+    "ad": "B3 · Boss · halka arena",
+    "tip": "Boss",
+    "boyut": null,
+    "genislik": 42,
+    "yukseklik": 36,
+    "yurunebilir_alan": 1412,
+    "kesikler": [],
+    "tehlikeler": [
+      [
+        10,
+        10
+      ]
+    ],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        19,
+        23
+      ]
+    ],
+    "giris_guney": [
+      19,
+      23
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "Ortada 10 × 10 tehlike, boss etrafında dönülür",
+      "Oda ortası tehlikede: sandık için ayrı nokta gerekir"
+    ]
+  },
+  {
+    "id": "B4",
+    "ad": "B4 · Boss · uçurum kenarlı",
+    "tip": "Boss",
+    "boyut": null,
+    "genislik": 40,
+    "yukseklik": 36,
+    "yurunebilir_alan": 1280,
+    "kesikler": [
+      [
+        4,
+        20
+      ],
+      [
+        4,
+        20
+      ]
+    ],
+    "tehlikeler": [],
+    "kopru": null,
+    "kapilar_kuzey": [
+      [
+        18,
+        22
+      ]
+    ],
+    "giris_guney": [
+      18,
+      22
+    ],
+    "diyar": "Ortak",
+    "notlar": [
+      "İki yanda uçurum şeridi, itme saldırılarına uygun"
+    ]
+  }
+]

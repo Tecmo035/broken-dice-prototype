@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a569260e1192c64da4e8fee8e14ac1f, type: 3}
+  m_Name: Mahzen
+  m_EditorClassIdentifier: Assembly-CSharp::RealmData
+  realmName: Mahzen
+  realmIndex: 0
+  floorColor: {r: 0.16470589, g: 0.18039216, b: 0.2, a: 1}
+  wallColor: {r: 0.10980392, g: 0.1254902, b: 0.14117648, a: 1}
+  lightColor: {r: 0.35686275, g: 0.83137256, b: 0.41568628, a: 1}
+  meleeEnemy: {fileID: 7307441807983425768, guid: 2cddd03133e9fbb4191cdafdcfba31ec, type: 3}
+  rangedEnemy: {fileID: 55655140977342735, guid: 1758c913ce712594ea41dff7661018de, type: 3}
+  eliteEnemy: {fileID: 0}
+  rangedRatio: 0.35
+  dungeons:
+  - {fileID: 11400000, guid: 52587b1c357d27644a3e1285cc6d8f34, type: 2}
+  - {fileID: 11400000, guid: 68aa397c0c0af7c4db83ff89e455c8fd, type: 2}
+  - {fileID: 11400000, guid: 8eeea0540f357474b9bf71251dd980cf, type: 2}
+  - {fileID: 11400000, guid: a5a50e89b3281eb4db2e8c0c444bbf61, type: 2}
+  - {fileID: 11400000, guid: 2345827b973c4f54e980cf4ab21217c0, type: 2}
+  - {fileID: 11400000, guid: ac393ce3cb17ad6429ba9a81f447726c, type: 2}
+  - {fileID: 11400000, guid: 5259b5308614171498f886f6c5bdc035, type: 2}
+  - {fileID: 11400000, guid: c666a32a9eaa813478465f7e655fc0e6, type: 2}
+  - {fileID: 11400000, guid: c08ec25cbf070a849b00eef22ed357aa, type: 2}
+  fragmentIndex: 0

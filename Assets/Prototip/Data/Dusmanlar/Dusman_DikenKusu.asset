@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ae73af36672bc44e8c814a721e697d8, type: 3}
+  m_Name: Dusman_DikenKusu
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  displayName: "Diken Ku\u015Fu"
+  maxHealth: 30
+  moveSpeed: 4.2
+  shardReward: 5
+  attackRange: 10
+  telegraphTime: 0.6
+  attackCooldown: 2.4
+  attackKind: 3
+  sweepAngle: 100
+  aoeRadius: 2.5
+  preferredRange: 8
+  projectileSpeed: 8
+  projectileCount: 3
+  spreadAngle: 30
+  bodyColor: {r: 0.62352943, g: 0.6901961, b: 0.2901961, a: 1}
+  telegraphColor: {r: 1, g: 0.25, b: 0.2, a: 0.55}

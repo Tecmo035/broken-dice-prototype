@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88b12bc5da419c942b56302c4f106a2b, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: Assembly-CSharp::GameBalance
+  statBaseCost: 30
+  statCostGrowth: 1.15
+  statMaxLevel: 30
+  baseDamage: 10
+  strengthDamagePerLevel: 2
+  agilitySpeedPerLevel: 0.05
+  intellectRollReductionPerLevel: 0.04
+  minRollMultiplier: 0.4
+  enduranceLevelsPerDice: 5
+  baseDice: 3
+  maxDice: 5
+  faceTiers: 0400000006000000080000000a0000000c00000014000000
+  faceUpgradeCosts: 00000000780000002c01000058020000e803000040060000
+  resultFactorStep: 0.2
+  critMultiplier: 2
+  shardsPerEnemy: 4
+  shardsPerElite: 15
+  shardsRoomClearFullDice: 8
+  shardsChestMin: 20
+  shardsChestMax: 35
+  shardsDungeonBase: 40
+  shardsDungeonPerIndex: 10
+  shardsBoss: 150
+  shardsMiniBoss: 60

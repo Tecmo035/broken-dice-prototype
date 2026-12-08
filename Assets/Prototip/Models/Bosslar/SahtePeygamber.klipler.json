@@ -1,0 +1,71 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Idle",
+      "bas": 0,
+      "bit": 79,
+      "dongu": true
+    },
+    {
+      "ad": "Walk",
+      "bas": 81,
+      "bit": 120,
+      "dongu": true
+    },
+    {
+      "ad": "Hazirlik_Hucum",
+      "bas": 122,
+      "bit": 142,
+      "dongu": false
+    },
+    {
+      "ad": "Hucum",
+      "bas": 144,
+      "bit": 159,
+      "dongu": true
+    },
+    {
+      "ad": "Sersemleme",
+      "bas": 161,
+      "bit": 200,
+      "dongu": true
+    },
+    {
+      "ad": "Hazirlik_Patlama",
+      "bas": 202,
+      "bit": 222,
+      "dongu": false
+    },
+    {
+      "ad": "Saldiri_Atis",
+      "bas": 224,
+      "bit": 235,
+      "dongu": false
+    },
+    {
+      "ad": "Hazirlik_Cagirma",
+      "bas": 237,
+      "bit": 257,
+      "dongu": false
+    },
+    {
+      "ad": "Faz_Gecisi",
+      "bas": 259,
+      "bit": 303,
+      "dongu": false
+    },
+    {
+      "ad": "Hit",
+      "bas": 305,
+      "bit": 314,
+      "dongu": false
+    },
+    {
+      "ad": "Death",
+      "bas": 316,
+      "bit": 365,
+      "dongu": false
+    }
+  ]
+}

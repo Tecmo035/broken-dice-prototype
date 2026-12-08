@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e16596916da2c649b4afbcb3aae47e7, type: 3}
+  m_Name: pasli_hancer
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: pasli_hancer
+  displayName: "Pasl\u0131 Han\xE7er"
+  effectText: "T\xFCm zar hasar\u0131 +%20"
+  flavor: "Pas de\u011Fil o, eski sahiplerinin an\u0131s\u0131."
+  effect: 0
+  requiredStat: 0
+  requiredLevel: 1
+  price: 80
+  color: {r: 1, g: 0.45, b: 0.32, a: 1}

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dfe1b491d7ad849987dbff0e1f9184, type: 3}
+  m_Name: Npc_Tuccar
+  m_EditorClassIdentifier: Assembly-CSharp::NpcData
+  npcName: "T\xFCccar"
+  title: "Fazla ne\u015Feli gezgin"
+  role: 1
+  color: {r: 0.95, g: 0.58, b: 0.25, a: 1}
+  greetLines:
+  - "Lanetli mi? Hay\u0131r hay\u0131r, 'karakterli' diyelim."
+  - "Ho\u015F geldin, El\xE7i! \xD6nceki sahipleri hi\xE7 \u015Fik\xE2yet etmedi.
+    Edemedi."
+  - "\u0130ade yok, garanti yok; ama bak ne g\xFCzel parl\u0131yorlar!"
+  - "S\u0131\u011F\u0131nak kasvetli diye tezg\xE2h da m\u0131 somurtsun can\u0131m?"
+  - "Kader K\u0131r\u0131nt\u0131s\u0131 getir, ben de sana k\xFC\xE7\xFCk mucizeler
+    vereyim."
+  - "Baz\u0131 e\u015Fyalar geceleri f\u0131s\u0131ldar; uyku tutmazsa sohbet edersin."
+  purchaseLines:
+  - "Harika se\xE7im! Parmaklar\u0131n\u0131 saymay\u0131 unutma, olur mu?"
+  - "Hay\u0131rl\u0131 olsun, El\xE7i! K\u0131r\u0131nt\u0131lar\u0131n emin ellerde."
+  - "G\xFCle g\xFCle kullan! Pe\u015Finden gelen olursa beni tan\u0131m\u0131yorsun."
+  poorLines:
+  - "Ah, K\u0131r\u0131nt\u0131n eksik! Pazarl\u0131k yapard\u0131m ama e\u015Fyalar
+    al\u0131n\u0131r."
+  - "Cebinde sadece toz var, El\xE7i. Biraz daha K\u0131r\u0131nt\u0131 getir."
+  - "Bedava verseydim lanetleri tutmazd\u0131, inan bana!"

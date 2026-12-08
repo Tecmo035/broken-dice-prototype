@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f44dba7f56533d543bbbccaa45696834, type: 3}
+  m_Name: zincir
+  m_EditorClassIdentifier: Assembly-CSharp::LutufData
+  id: zincir
+  displayName: Zincir
+  effectText: "Hasardan sonra zar 6 birimdeki ba\u015Fka 1 d\xFC\u015Fmana s\u0131\xE7rar."
+  flavor: "Biri d\xFC\u015Ferse yan\u0131ndaki de bor\xE7lu kal\u0131r."
+  requiredStat: 2
+  requiredLevel: 7
+  effect: 6
+  value: 1
+  color: {r: 0.36, g: 0.62, b: 0.96, a: 1}

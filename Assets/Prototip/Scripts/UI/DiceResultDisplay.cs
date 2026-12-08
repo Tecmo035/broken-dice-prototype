@@ -1,15 +1,16 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
-/// Zarın sonucunu gösteren dünya nesnesi. Oyuncunun "zar şu geldi, hasar da şu
-/// oldu" bağını okuyabilmesi için dört evreden geçer:
+/// Zarın sonucunu gösteren dünya nesnesi (billboard 3B TextMeshPro).
+/// Oyuncunun "hangi zar kaç geldi, hasar da şu oldu" bağını anında okuyabilmesi için dört evreden geçer:
 ///
 ///   1. Dönme   : üstünde hızla değişen sayı (slot makinesi), son anlarda yavaşlar
-///   2. Asılma  : sonuç kare çerçeve içinde beyaz ve büyüyerek belirir
-///   3. İniş    : çerçeveli sayı düşmana doğru küçülerek iner
-///   4. Değme   : hasar UYGULANIR ve düşmandan çerçevesiz kırmızı "-48" fırlar
-///
-/// Asılma ve iniş birlikte 0,3 sn'yi geçmemeli.
+///   2. Asılma  : zarın üstünde büyük dış hatlı sayı + "d8 → 7" etiketi kısa "pop" ile belirir;
+///                en yüksek yüz (kritik) gelirse BÜYÜK ve ALTIN (#F2B84B) olup "KRİTİK" yazar
+///   3. İniş    : gösterge düşmana doğru küçülerek iner
+///   4. Değme   : hasar UYGULANIR ve düşmandan hasar sayısı (varsa kombo etiketiyle) yükselir
 /// </summary>
 public class DiceResultDisplay : MonoBehaviour
 {
@@ -22,28 +23,36 @@ public class DiceResultDisplay : MonoBehaviour
     }
 
     [Header("Parçalar")]
-    [SerializeField, Tooltip("Sonucu yazan 3B yazı.")]
-    private TextMesh text;
-    [SerializeField, Tooltip("Zar yüzü görünümü veren kare çerçeve.")]
+    [SerializeField, Tooltip("Zarın üstünde beliren büyük sonuç sayısı (3B TextMeshPro).")]
+    private TextMeshPro numberText;
+    [SerializeField, Tooltip("Sonuç biçimini ('d8 → 7') yazan 3B TextMeshPro etiketi.")]
+    private TextMeshPro resultLabel;
+    [SerializeField, Tooltip("Kritik (en yüksek yüz) geldiğinde beliren 'KRİTİK' etiketi.")]
+    private TextMeshPro critLabel;
+    [SerializeField, Tooltip("Zar yüzü görünümü veren arka çerçeve (isteğe bağlı).")]
     private Renderer frameRenderer;
-    [SerializeField, Tooltip("Çerçeve ve yazının ölçekleneceği kök.")]
+    [SerializeField, Tooltip("Çerçeve ve yazıların ölçekleneceği kök.")]
     private Transform visual;
 
     [Header("Dönme (slot makinesi)")]
     [SerializeField, Tooltip("Sayının en hızlı değişme aralığı (saniye).")]
     private float spinFastInterval = 0.04f;
     [SerializeField, Tooltip("Sayının en yavaş değişme aralığı (saniye).")]
-    private float spinSlowInterval = 0.17f;
+    private float spinSlowInterval = 0.16f;
     [SerializeField, Tooltip("Dönme sırasındaki ölçek.")]
     private float spinScale = 0.72f;
 
-    [Header("Asılma")]
+    [Header("Asılma ve Pop Animasyonu")]
     [SerializeField, Tooltip("Sonucun havada asılı kaldığı süre (saniye).")]
-    private float holdDuration = 0.15f;
-    [SerializeField, Tooltip("Belirirken aşılan ölçek.")]
-    private float holdScale = 1.35f;
-    [SerializeField, Tooltip("Belirme (büyüme) süresi (saniye).")]
-    private float popDuration = 0.07f;
+    private float holdDuration = 0.22f;
+    [SerializeField, Tooltip("Pop aşımının tepe noktasına ulaşma süresi (saniye).")]
+    private float popDuration = 0.09f;
+    [SerializeField, Tooltip("Pop sırasında anlık aşılan tepe ölçek.")]
+    private float popOvershootScale = 1.52f;
+    [SerializeField, Tooltip("Pop sonrası yerleşilen ölçek.")]
+    private float holdScale = 1.24f;
+    [SerializeField, Tooltip("Kritik (en yüksek yüz) geldiğinde ek ölçek çarpanı.")]
+    private float critScaleMultiplier = 1.26f;
 
     [Header("İniş")]
     [SerializeField, Tooltip("Düşmana inme süresi (saniye).")]
@@ -51,15 +60,31 @@ public class DiceResultDisplay : MonoBehaviour
     [SerializeField, Tooltip("İnişin sonundaki ölçek.")]
     private float landScale = 0.5f;
 
+    [Header("Yazı Boyutları ve Dış Hat")]
+    [SerializeField, Tooltip("Dönerken büyük sayı yazı boyutu.")]
+    private float spinNumberFontSize = 4.6f;
+    [SerializeField, Tooltip("Normal sonuçta büyük sayı yazı boyutu.")]
+    private float normalNumberFontSize = 6.0f;
+    [SerializeField, Tooltip("Kritik sonuçta büyük sayı yazı boyutu.")]
+    private float critNumberFontSize = 7.6f;
+    [SerializeField, Tooltip("Normal sonuçta 'd8 → 7' etiketi yazı boyutu.")]
+    private float normalLabelFontSize = 3.1f;
+    [SerializeField, Tooltip("Kritik sonuçta 'd8 → 7' etiketi yazı boyutu.")]
+    private float critLabelFontSize = 4.1f;
+    [SerializeField, Tooltip("'KRİTİK' etiketi yazı boyutu.")]
+    private float critTagFontSize = 4.2f;
+    [SerializeField, Range(0f, 0.5f), Tooltip("TMP dış hat kalınlığı.")]
+    private float outlineWidth = 0.24f;
+
     [Header("Renkler")]
     [SerializeField, Tooltip("Dönerken çerçeve rengi.")]
-    private Color spinColor = new Color(0.55f, 0.55f, 0.62f);
-    [SerializeField, Tooltip("Normal sonuç çerçeve rengi.")]
+    private Color spinColor = new Color(0.55f, 0.55f, 0.62f, 1f);
+    [SerializeField, Tooltip("Normal sonuç çerçeve ve yazı rengi.")]
     private Color resultColor = Color.white;
-    [SerializeField, Tooltip("Kritik sonuç çerçeve rengi (altın).")]
-    private Color critColor = new Color(1f, 0.8f, 0.25f);
-    [SerializeField, Tooltip("Dönerken yazı rengi.")]
-    private Color spinTextColor = new Color(0.8f, 0.8f, 0.85f);
+    [SerializeField, Tooltip("Kritik sonuç rengi (altın #F2B84B).")]
+    private Color critColor = new Color(242f / 255f, 184f / 255f, 75f / 255f, 1f);
+    [SerializeField, Tooltip("Dönerken sayı rengi.")]
+    private Color spinTextColor = new Color(0.84f, 0.84f, 0.90f, 1f);
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
@@ -67,6 +92,7 @@ public class DiceResultDisplay : MonoBehaviour
 
     private Material[] frameMaterials;
     private Transform cameraTransform;
+    private string arrowSeparator = " → ";
 
     private Phase phase = Phase.Spinning;
     private Vector3 anchor;
@@ -80,17 +106,35 @@ public class DiceResultDisplay : MonoBehaviour
     private EnemyHealth target;
     private int damage;
     private bool crit;
+    private DiceComboKind combo;
     private bool applied;
 
     private void Awake()
     {
-        if (text == null) text = GetComponentInChildren<TextMesh>();
-        if (visual == null) visual = transform;
+        if (visual == null)
+        {
+            Transform foundVisual = transform.Find("Gorsel");
+            visual = foundVisual != null ? foundVisual : transform;
+        }
+
+        EnsureTmpLabels();
 
         if (frameRenderer != null) frameMaterials = frameRenderer.materials;
 
         ApplyFrameColor(spinColor);
-        if (text != null) text.color = spinTextColor;
+        if (numberText != null) numberText.color = spinTextColor;
+    }
+
+    private void OnDestroy()
+    {
+        if (frameMaterials != null)
+        {
+            for (int i = 0; i < frameMaterials.Length; i++)
+            {
+                if (frameMaterials[i] != null) Destroy(frameMaterials[i]);
+            }
+            frameMaterials = null;
+        }
     }
 
     /// <summary>Dönme evresini başlatır. Süre, zarın dönme süresidir.</summary>
@@ -101,17 +145,35 @@ public class DiceResultDisplay : MonoBehaviour
         spinTotal = Mathf.Max(0.05f, rollDuration);
         spinElapsed = 0f;
         spinTimer = 0f;
+        combo = DiceComboKind.None;
+        crit = false;
+        applied = false;
         phase = Phase.Spinning;
 
         transform.position = anchor;
         if (visual != null) visual.localScale = Vector3.one * spinScale;
 
         ApplyFrameColor(spinColor);
-        if (text != null)
+
+        if (numberText != null)
         {
-            text.color = spinTextColor;
-            text.text = Random.Range(1, faceCount + 1).ToString();
+            numberText.fontSize = spinNumberFontSize;
+            numberText.color = spinTextColor;
+            numberText.text = Random.Range(1, faceCount + 1).ToString();
+            if (!numberText.gameObject.activeSelf) numberText.gameObject.SetActive(true);
         }
+
+        if (resultLabel != null && resultLabel.gameObject.activeSelf)
+        {
+            resultLabel.gameObject.SetActive(false);
+        }
+
+        if (critLabel != null && critLabel.gameObject.activeSelf)
+        {
+            critLabel.gameObject.SetActive(false);
+        }
+
+        FaceCamera();
     }
 
     /// <summary>Zar düşmanı takip ettiği için dayanak noktası her kare tazelenir.</summary>
@@ -120,34 +182,64 @@ public class DiceResultDisplay : MonoBehaviour
         anchor = anchorPoint;
     }
 
-    /// <summary>
-    /// Sonuç belli oldu: asılma evresine geçilir. Hasar, iniş bittiğinde
-    /// gösterge düşmana değdiği anda uygulanır.
-    /// </summary>
+    /// <summary>Geriye dönük uyumlu sonuç çağrısı (kombosuz).</summary>
     public void Resolve(int result, bool isCrit, EnemyHealth enemy, int finalDamage, Vector3 landPoint)
+    {
+        Resolve(result, isCrit, enemy, finalDamage, landPoint, DiceComboKind.None);
+    }
+
+    /// <summary>
+    /// Sonuç belli oldu: büyük sayı + "d8 → 7" (ve kritikse BÜYÜK ALTIN "KRİTİK") pop ile belirir.
+    /// Hasar, iniş bittiğinde gösterge düşmana değdiği anda uygulanır.
+    /// </summary>
+    public void Resolve(
+        int result,
+        bool isCrit,
+        EnemyHealth enemy,
+        int finalDamage,
+        Vector3 landPoint,
+        DiceComboKind comboKind)
     {
         phase = Phase.Holding;
         phaseTimer = 0f;
 
-        crit = isCrit;
+        // En yüksek yüz her zaman kritik görseli alır.
+        crit = isCrit || result >= faceCount;
+        combo = comboKind;
         target = enemy;
         damage = finalDamage;
         impactPoint = landPoint;
 
-        if (text != null)
+        Color activeColor = crit ? critColor : resultColor;
+
+        if (numberText != null)
         {
-            text.text = result.ToString();
-            text.color = Color.white;
+            numberText.text = result.ToString();
+            numberText.fontSize = crit ? critNumberFontSize : normalNumberFontSize;
+            numberText.color = activeColor;
+            if (!numberText.gameObject.activeSelf) numberText.gameObject.SetActive(true);
         }
 
-        ApplyFrameColor(crit ? critColor : resultColor);
-
-        if (visual != null) visual.localScale = Vector3.one * (spinScale * 0.6f);
-
-        if (crit && Fx.Instance != null)
+        if (resultLabel != null)
         {
-            Fx.Instance.ShowText(anchor + Vector3.up * 0.75f, "KRİTİK!", critColor, 1.5f);
+            resultLabel.text = "d" + faceCount + arrowSeparator + result;
+            resultLabel.fontSize = crit ? critLabelFontSize : normalLabelFontSize;
+            resultLabel.color = activeColor;
+            if (!resultLabel.gameObject.activeSelf) resultLabel.gameObject.SetActive(true);
         }
+
+        if (critLabel != null)
+        {
+            critLabel.text = "KRİTİK";
+            critLabel.fontSize = critTagFontSize;
+            critLabel.color = critColor;
+            critLabel.gameObject.SetActive(crit);
+        }
+
+        ApplyFrameColor(activeColor);
+
+        if (visual != null) visual.localScale = Vector3.one * (spinScale * 0.65f);
+        FaceCamera();
     }
 
     /// <summary>Düşman öldü ya da atış iptal oldu: sessizce kaybolur.</summary>
@@ -192,7 +284,7 @@ public class DiceResultDisplay : MonoBehaviour
         float t = Mathf.Clamp01(spinElapsed / spinTotal);
         spinTimer = Mathf.Lerp(spinFastInterval, spinSlowInterval, t * t);
 
-        if (text != null) text.text = Random.Range(1, faceCount + 1).ToString();
+        if (numberText != null) numberText.text = Random.Range(1, faceCount + 1).ToString();
     }
 
     private void UpdateHolding(float dt)
@@ -200,11 +292,25 @@ public class DiceResultDisplay : MonoBehaviour
         transform.position = anchor;
         phaseTimer += dt;
 
-        // Kısa bir büyüme, sonra asılı kalma.
+        float critMult = crit ? Mathf.Max(1f, critScaleMultiplier) : 1f;
         float pop = Mathf.Max(0.01f, popDuration);
-        float scale = phaseTimer < pop
-            ? Mathf.Lerp(spinScale * 0.6f, holdScale, phaseTimer / pop)
-            : holdScale;
+        float peak = popOvershootScale * critMult;
+        float settled = holdScale * critMult;
+
+        float scale;
+        if (phaseTimer < pop)
+        {
+            // Hızlı pop açılışı (0.65 -> tepe aşım).
+            float p = Mathf.Clamp01(phaseTimer / pop);
+            float eased = 1f - (1f - p) * (1f - p);
+            scale = Mathf.Lerp(spinScale * 0.65f, peak, eased);
+        }
+        else
+        {
+            // Tepe aşımdan yerleşim ölçeğine kısa geri oturma.
+            float settleT = Mathf.Clamp01((phaseTimer - pop) / Mathf.Max(0.04f, holdDuration * 0.55f));
+            scale = Mathf.Lerp(peak, settled, settleT);
+        }
 
         if (visual != null) visual.localScale = Vector3.one * scale;
 
@@ -225,7 +331,9 @@ public class DiceResultDisplay : MonoBehaviour
         Vector3 destination = target != null && target.IsAlive ? target.HeadPoint : impactPoint;
 
         transform.position = Vector3.Lerp(anchor, destination, t * t);
-        if (visual != null) visual.localScale = Vector3.one * Mathf.Lerp(holdScale, landScale, t);
+
+        float startScale = holdScale * (crit ? Mathf.Max(1f, critScaleMultiplier) : 1f);
+        if (visual != null) visual.localScale = Vector3.one * Mathf.Lerp(startScale, landScale, t);
 
         if (t < 1f) return;
 
@@ -247,8 +355,10 @@ public class DiceResultDisplay : MonoBehaviour
 
         if (target != null && target.IsAlive)
         {
-            // Çerçevesiz, kırmızı-turuncu, başında eksi olan hasar sayısı.
-            if (Fx.Instance != null) Fx.Instance.ShowHitDamage(target.HeadPoint, damage, crit);
+            if (Fx.Instance != null)
+            {
+                Fx.Instance.ShowHitDamage(target.HeadPoint, damage, crit, CombatModifiers.ComboLabel(combo));
+            }
 
             target.TakeDamage(damage);
 
@@ -257,6 +367,97 @@ public class DiceResultDisplay : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    private void EnsureTmpLabels()
+    {
+        // Eski TextMesh prefabıyla karşılaşılırsa çakışmaması için eski yazıyı gizle.
+        TextMesh legacy = GetComponentInChildren<TextMesh>(true);
+        if (legacy != null)
+        {
+            if (legacy.TryGetComponent(out Renderer legacyMr)) legacyMr.enabled = false;
+            legacy.gameObject.SetActive(false);
+        }
+
+        if (numberText == null)
+        {
+            Transform t = visual.Find("Sayi");
+            if (t != null) numberText = t.GetComponent<TextMeshPro>();
+            if (numberText == null)
+            {
+                numberText = CreateTmpChild(visual, "Sayi", new Vector3(0f, 0f, -0.02f), normalNumberFontSize, new Vector2(4f, 1.8f));
+            }
+        }
+
+        if (resultLabel == null)
+        {
+            Transform t = visual.Find("SonucEtiketi");
+            if (t != null) resultLabel = t.GetComponent<TextMeshPro>();
+            if (resultLabel == null)
+            {
+                resultLabel = CreateTmpChild(visual, "SonucEtiketi", new Vector3(0f, 0.62f, -0.02f), normalLabelFontSize, new Vector2(5.5f, 1.2f));
+            }
+        }
+
+        if (critLabel == null)
+        {
+            Transform t = visual.Find("KritikEtiketi");
+            if (t != null) critLabel = t.GetComponent<TextMeshPro>();
+            if (critLabel == null)
+            {
+                critLabel = CreateTmpChild(visual, "KritikEtiketi", new Vector3(0f, 1.12f, -0.02f), critTagFontSize, new Vector2(5.5f, 1.2f));
+            }
+        }
+
+        ConfigureTmp(numberText);
+        ConfigureTmp(resultLabel);
+        ConfigureTmp(critLabel);
+
+        // Font ok karakterini (→) desteklemiyorsa güvenli " -> " ayırıcısına düş.
+        TMP_FontAsset font = resultLabel != null ? resultLabel.font : TMP_Settings.defaultFontAsset;
+        arrowSeparator = (font != null && font.HasCharacter('\u2192', true)) ? " → " : " -> ";
+
+        if (resultLabel != null) resultLabel.gameObject.SetActive(false);
+        if (critLabel != null) critLabel.gameObject.SetActive(false);
+    }
+
+    private static TextMeshPro CreateTmpChild(Transform parent, string name, Vector3 localPos, float fontSize, Vector2 sizeDelta)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        go.transform.localRotation = Quaternion.identity;
+        go.transform.localScale = Vector3.one;
+
+        TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+        if (TMP_Settings.defaultFontAsset != null) tmp.font = TMP_Settings.defaultFontAsset;
+        tmp.fontSize = fontSize;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.rectTransform.sizeDelta = sizeDelta;
+        return tmp;
+    }
+
+    private void ConfigureTmp(TextMeshPro tmp)
+    {
+        if (tmp == null) return;
+
+        if (tmp.font == null && TMP_Settings.defaultFontAsset != null)
+        {
+            tmp.font = TMP_Settings.defaultFontAsset;
+        }
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+
+        if (tmp.TryGetComponent(out MeshRenderer mr))
+        {
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
+        UiKit.ApplyOutline(tmp, outlineWidth);
     }
 
     private void FaceCamera()

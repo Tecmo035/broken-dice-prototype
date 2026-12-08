@@ -1,0 +1,313 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70e09b4aedac5c242b434e71099f2351, type: 3}
+  m_Name: DekorKiti_Orman
+  m_EditorClassIdentifier: Assembly-CSharp::DekorKiti
+  alanAdi: Orman
+  girdiler:
+  - ad: Orman_Derinlik_BatakKuyusu
+    model: {fileID: 919132149155446097, guid: b57e9ec31bce79c429703d460b8d70b9, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 2.1, y: 2.1}
+    yukseklik: 1.22
+    agirlik: 0.75
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Derinlik_Tunel
+    model: {fileID: 919132149155446097, guid: 0aa90122049320646ade924f7a02d478, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 4, y: 2.6}
+    yukseklik: 4
+    agirlik: 0.7
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_DisHalka_KayaKumesi_v1
+    model: {fileID: 919132149155446097, guid: d55f9688967c79e4cb514fe9ed9c93f7, type: 3}
+    prefab: {fileID: 0}
+    kategori: 8
+    ayakIzi: {x: 2.8, y: 2.2}
+    yukseklik: 1.55
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_DisHalka_KayaKumesi_v2
+    model: {fileID: 919132149155446097, guid: bb5132c100ca6d44093a6a86e0b61e11, type: 3}
+    prefab: {fileID: 0}
+    kategori: 8
+    ayakIzi: {x: 3.1, y: 2.5}
+    yukseklik: 2.35
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Isik_DevMantar_v1
+    model: {fileID: 919132149155446097, guid: 35ba8c36eb19fd04fadd2c27382308c9, type: 3}
+    prefab: {fileID: 8557773887937239139, guid: 71ffa9f59eb352d40a2f7aa6447f42e8, type: 3}
+    kategori: 9
+    ayakIzi: {x: 1.6, y: 1.6}
+    yukseklik: 2.45
+    agirlik: 1
+    isikRengi: {r: 0.7058824, g: 0.65882355, b: 0.2901961, a: 1}
+    altTur: 
+  - ad: Orman_Isik_DevMantar_v2
+    model: {fileID: 919132149155446097, guid: 774dbb625e205174f851e5c9aaf1d802, type: 3}
+    prefab: {fileID: 4566347952902584147, guid: 6cdebf71a4e30d043b4b30eca4ac9f6a, type: 3}
+    kategori: 9
+    ayakIzi: {x: 1.6, y: 1.6}
+    yukseklik: 2.95
+    agirlik: 1
+    isikRengi: {r: 0.7058824, g: 0.65882355, b: 0.2901961, a: 1}
+    altTur: 
+  - ad: Orman_KenarAlcak_DikenliSarmasik_v1
+    model: {fileID: 919132149155446097, guid: eb0e18143d1fe49449c3f1825906ce80, type: 3}
+    prefab: {fileID: 0}
+    kategori: 1
+    ayakIzi: {x: 1.9, y: 1}
+    yukseklik: 0.78
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_KenarAlcak_DikenliSarmasik_v2
+    model: {fileID: 919132149155446097, guid: a7388f3b677497f438f6b056095130f3, type: 3}
+    prefab: {fileID: 0}
+    kategori: 1
+    ayakIzi: {x: 1.5, y: 1.3}
+    yukseklik: 0.78
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_KenarYuksek_KokDuvari
+    model: {fileID: 919132149155446097, guid: cef74f0817fd3aa42a1fbe8889fd062c, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 1.8}
+    yukseklik: 8
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_KenarYuksek_MagaraKaya_v1
+    model: {fileID: 919132149155446097, guid: 6008ae89c24df64458b703ddce205a92, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 2}
+    yukseklik: 8
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_KenarYuksek_MagaraKaya_v2
+    model: {fileID: 919132149155446097, guid: b3c50f21223e9d941850251ddba0f043, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 2}
+    yukseklik: 8
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_KenarYuksek_OluAgac
+    model: {fileID: 919132149155446097, guid: 58233372a7632324c97b092f36e667c2, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 2.4, y: 2.4}
+    yukseklik: 6
+    agirlik: 0.9
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_KenarYuksek_OluAgac_v2
+    model: {fileID: 919132149155446097, guid: 83cfba1b9db0c864185aa46c08d80575, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 3.2, y: 2.2}
+    yukseklik: 5
+    agirlik: 0.85
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Kopru_CurukKutuk
+    model: {fileID: 919132149155446097, guid: e1070b2d7c270f74aa19bdb74ca128bc, type: 3}
+    prefab: {fileID: 0}
+    kategori: 12
+    ayakIzi: {x: 4, y: 6}
+    yukseklik: 0.65
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Kopru_KutukParca
+    model: {fileID: 919132149155446097, guid: a61ac1775c7b9a7469eeb76c76e685b8, type: 3}
+    prefab: {fileID: 0}
+    kategori: 12
+    ayakIzi: {x: 2, y: 1}
+    yukseklik: 0.62
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_OyunAlani_BukulmusKok
+    model: {fileID: 919132149155446097, guid: 8b33c3ad5b6c13346be27ba7ca2bb47e, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 2, y: 0.8}
+    yukseklik: 0.88
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_OyunAlani_KesikKutuk
+    model: {fileID: 919132149155446097, guid: 1d930209a011b4e4288b93b07179b2d2, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.95, y: 0.9}
+    yukseklik: 0.58
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_OyunAlani_KucukMantarKumesi
+    model: {fileID: 919132149155446097, guid: a76738de682e6564db6ef10f63917fd5, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.9, y: 0.9}
+    yukseklik: 0.48
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_OyunAlani_SporKumesi
+    model: {fileID: 919132149155446097, guid: 64d2652976a973249823908acded989b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.58
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Sarkan_AsiliYosun
+    model: {fileID: 919132149155446097, guid: 73c9244091df6ed4f92fdfb440814743, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 1.6, y: 0.65}
+    yukseklik: 2.5
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Sarkan_KokPerdesi_v1
+    model: {fileID: 919132149155446097, guid: 4bd297baf44e59940b04bbc065757b11, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 2.4, y: 0.6}
+    yukseklik: 3
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Sarkan_KokPerdesi_v2
+    model: {fileID: 919132149155446097, guid: ede7a3d13e774314f8bad80616ea72ed, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 2.9, y: 0.6}
+    yukseklik: 3
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_TehlikeKenar_SuKenari_duz
+    model: {fileID: 919132149155446097, guid: ba097ce5b63d9c64b9d7f6fc00ccba29, type: 3}
+    prefab: {fileID: 0}
+    kategori: 5
+    ayakIzi: {x: 1, y: 0.7}
+    yukseklik: 0.28
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_TehlikeKenar_SuKenari_kose
+    model: {fileID: 919132149155446097, guid: 140436def10130b478c47a2f54ef9bdc, type: 3}
+    prefab: {fileID: 0}
+    kategori: 5
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.3
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Tehlike_SuKayasi_v1
+    model: {fileID: 919132149155446097, guid: c64e15de623f28c459f69aeb2956281f, type: 3}
+    prefab: {fileID: 0}
+    kategori: 4
+    ayakIzi: {x: 0.9, y: 0.82}
+    yukseklik: 0.48
+    agirlik: 0.08
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Tehlike_SuKayasi_v2
+    model: {fileID: 919132149155446097, guid: 32c7f34a3ad95df4cb9d096c4a133aa3, type: 3}
+    prefab: {fileID: 0}
+    kategori: 4
+    ayakIzi: {x: 0.88, y: 0.8}
+    yukseklik: 0.62
+    agirlik: 0.08
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Tehlike_ZehirliSu
+    model: {fileID: 919132149155446097, guid: 30f97f8b302554a419c64720b20f8534, type: 3}
+    prefab: {fileID: 0}
+    kategori: 4
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.4
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Ucurum_BatakKenari_diskose
+    model: {fileID: 919132149155446097, guid: 37e9ad8c398addf48b83bb0462c36a56, type: 3}
+    prefab: {fileID: 0}
+    kategori: 3
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 6
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: DisKose
+  - ad: Orman_Ucurum_BatakKenari_duz
+    model: {fileID: 919132149155446097, guid: 46dc17a48a4c94a4cb78e936c83b6cf1, type: 3}
+    prefab: {fileID: 0}
+    kategori: 3
+    ayakIzi: {x: 1, y: 0.5}
+    yukseklik: 6
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: Duz
+  - ad: Orman_Ucurum_BatakKenari_ickose
+    model: {fileID: 919132149155446097, guid: 289789746300869448ee66da468c3de7, type: 3}
+    prefab: {fileID: 0}
+    kategori: 3
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 6
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: IcKose
+  - ad: Orman_Zemin_Karo_v1
+    model: {fileID: 919132149155446097, guid: 2582cde8d4025b6418a0118cab48ded6, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.2
+    agirlik: 1.4
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Zemin_Karo_v2
+    model: {fileID: 919132149155446097, guid: 47d74426d146e1f45b2b2b01ea3c7c63, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.22
+    agirlik: 1
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 
+  - ad: Orman_Zemin_Karo_v3
+    model: {fileID: 919132149155446097, guid: 88a420ad43dff2341b97477fd35d8f81, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.24
+    agirlik: 0.8
+    isikRengi: {r: 0.706, g: 0.659, b: 0.29, a: 1}
+    altTur: 

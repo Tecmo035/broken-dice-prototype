@@ -57,7 +57,7 @@ public class EnemyHealthBar : MonoBehaviour
 
         // visual kökün kendisi olursa SetActive bu bileşeni de kapatır ve
         // LateUpdate bir daha çalışmaz; bu yüzden yalnızca alt nesne gizlenir.
-        bool visible = !hideWhenFull || fraction < 0.999f;
+        bool visible = health.IsAlive && (!hideWhenFull || fraction < 0.999f);
         if (visual != null && visual != transform && visual.gameObject.activeSelf != visible)
         {
             visual.gameObject.SetActive(visible);

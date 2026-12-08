@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e16596916da2c649b4afbcb3aae47e7, type: 3}
+  m_Name: cevik_eldiven
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: cevik_eldiven
+  displayName: "\xC7evik Eldiven"
+  effectText: "Zar gidi\u015F ve d\xF6n\xFC\u015F h\u0131z\u0131 +%40"
+  flavor: "Takan\u0131n eli bazen kendi ba\u015F\u0131na da at\u0131\u015F yapar.
+    K\xFC\xE7\xFCk kusur."
+  effect: 2
+  requiredStat: 1
+  requiredLevel: 2
+  price: 120
+  color: {r: 0.45, g: 1, b: 0.6, a: 1}

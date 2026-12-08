@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3add6ee6973de9347932c34a6f4feb75, type: 3}
+  m_Name: Ayar_Mahzen
+  m_EditorClassIdentifier: Assembly-CSharp::AlanGorselAyari
+  alanAdi: Mahzen
+  malzeme: {fileID: 2100000, guid: cbb2c2774b7729e49845d6ce85c2a635, type: 2}
+  dusmanMalzemesi: {fileID: 2100000, guid: d5cec009e20aaaa438557103e030476e, type: 2}
+  volumeProfili: {fileID: 11400000, guid: f48db4f0fa133f346b171a0708eab08c, type: 2}
+  ortamIsigiRengi: {r: 0.14901961, g: 0.17254902, b: 0.2, a: 1}
+  sisAcik: 1
+  sisRengi: {r: 0.03137255, g: 0.043137256, b: 0.05882353, a: 1}
+  sisYogunlugu: 0.0085
+  ustSolmaBaslangic: 4.5
+  ustSolmaBitis: 10.5
+  ustSolmaRengi: {r: 0.023529412, g: 0.03137255, b: 0.043137256, a: 1}
+  altSolmaBaslangic: -0.3
+  altSolmaBitis: -5.5
+  altSolmaRengi: {r: 0.019607844, g: 0.02745098, b: 0.039215688, a: 1}
+  yonluIsikAcik: 1
+  yonluIsikSiddeti: 0.42
+  yonluIsikRengi: {r: 0.7058824, g: 0.8117647, b: 0.8784314, a: 1}

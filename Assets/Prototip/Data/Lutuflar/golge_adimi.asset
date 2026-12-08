@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f44dba7f56533d543bbbccaa45696834, type: 3}
+  m_Name: golge_adimi
+  m_EditorClassIdentifier: Assembly-CSharp::LutufData
+  id: golge_adimi
+  displayName: "G\xF6lge Ad\u0131m\u0131"
+  effectText: "Ka\xE7\u0131nma bekleme s\xFCresi %30 k\u0131sal\u0131r."
+  flavor: "Vurulmad\u0131\u011F\u0131n s\xFCrece hakl\u0131 say\u0131l\u0131rs\u0131n."
+  requiredStat: 1
+  requiredLevel: 4
+  effect: 17
+  value: 0.3
+  color: {r: 0.35, g: 0.82, b: 0.45, a: 1}

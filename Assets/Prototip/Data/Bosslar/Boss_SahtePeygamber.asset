@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553f188446f0e2c46a31ed0231bf76ef, type: 3}
+  m_Name: Boss_SahtePeygamber
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  bossName: Sahte Peygamber
+  title: SAHTE PEYGAMBER
+  subtitle: "Yozla\u015Fm\u0131\u015F Dindar"
+  maxHealth: 600
+  moveSpeed: 2.8
+  bodyColor: {r: 0.47843137, g: 0.12156863, b: 0.14117648, a: 1}
+  shardReward: 0
+  telegraphTime: 0.7
+  attackInterval: 1.6
+  useCharge: 1
+  useRing: 1
+  ringCount: 14
+  useSpread: 0
+  spreadCount: 5
+  spreadAngle: 50
+  useSummon: 1
+  summonPrefab: {fileID: 7307441807983425768, guid: 2cddd03133e9fbb4191cdafdcfba31ec, type: 3}
+  summonCount: 2
+  phaseThreshold: 0.5
+  phaseMode: 2
+  phase2SpeedMultiplier: 1.3
+  escapeRecoverDelay: 4
+  phaseLine: "SAHTE PEYGAMBER: Beceriksiz oymac\u0131! Onu sen bile \xF6ld\xFCremedin!"

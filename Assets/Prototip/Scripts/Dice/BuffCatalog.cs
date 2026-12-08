@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Sandıklardan çıkan, koşuya özel zar buff'ları.</summary>
+/// <summary>Koşuya özel Lütuf etki türleri.</summary>
 public enum BuffId
 {
     QuickHand,
@@ -11,7 +11,18 @@ public enum BuffId
     SecondChance,
     Ghost,
     Chain,
-    Ruin
+    Ruin,
+    MinRollBonus,
+    DamagePercent,
+    CritThresholdMinus,
+    CritDamagePlus,
+    DiceSpeedPercent,
+    RollTimePercent,
+    CrackedLifetimePlus,
+    InvulnPlus,
+    ShardBonusPercent,
+    DashCooldownPercent,
+    LowRollDamagePercent
 }
 
 /// <summary>
@@ -114,6 +125,26 @@ public static class BuffCatalog
 
     public static BuffDefinition Get(BuffId id)
     {
+        LutufDatabase database = LutufDatabase.Current;
+        if (database != null && database.All != null)
+        {
+            IReadOnlyList<LutufData> list = database.All;
+            for (int i = 0; i < list.Count; i++)
+            {
+                LutufData lutuf = list[i];
+                if (lutuf != null && lutuf.Effect == id)
+                {
+                    return new BuffDefinition(
+                        lutuf.Effect,
+                        lutuf.DisplayName,
+                        lutuf.RequiredStat,
+                        lutuf.RequiredLevel,
+                        lutuf.EffectText,
+                        lutuf.Color);
+                }
+            }
+        }
+
         for (int i = 0; i < All.Length; i++)
         {
             if (All[i].Id == id) return All[i];

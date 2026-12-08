@@ -3,120 +3,268 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Kuşanılmış kalıcı eşyalar. Lobideki Silahlık'ta seçilir, PlayerPrefs'e
-/// bit maskesi olarak kaydedilir ve koşu bitince SIFIRLANMAZ.
-///
-/// Bir stat sonradan şartın altına düşemediği için kuşanılmış eşyanın
-/// geçersizleşmesi mümkün değil; yine de yükleme sırasında şart denetlenir.
+/// Oyuncunun Tüccar'dan Kader Kırıntısı ile satın aldığı kalıcı pasif eşyalar.
+/// Sahiplik bilgisi PlayerProgress JSON kaydında (id metni olarak) tutulur;
+/// satın alınan her eşya otomatik olarak kuşanılmış sayılır (en fazla 6 yuva).
 /// </summary>
 public class PlayerLoadout : MonoBehaviour
 {
     /// <summary>Sahnedeki tek örnek. Kullanmadan önce null kontrolü yapılmalı.</summary>
     public static PlayerLoadout Instance { get; private set; }
 
-    [SerializeField, Tooltip("Aynı anda kuşanılabilecek eşya sayısı (katalogdaki tüm eşyalar).")]
+    [Header("Veri ve Yuvalar")]
+    [SerializeField, Tooltip("Oyundaki tüm kalıcı eşyaları içeren veritabanı.")]
+    private ItemDatabase database;
+
+    [SerializeField, Tooltip("Sahip olunabilecek en fazla eşya sayısı.")]
     private int slots = 6;
 
-    private const string Key = "ZarPrototip_Esyalar";
-
+    private readonly List<ItemData> owned = new List<ItemData>();
     private readonly List<ItemId> equipped = new List<ItemId>();
 
-    /// <summary>Kuşanılmış eşyalar.</summary>
-    public IReadOnlyList<ItemId> Equipped => equipped;
+    private PlayerProgress subscribedProgress;
 
-    public int Slots => slots;
-    public int Count => equipped.Count;
+    /// <summary>Etkin eşya veritabanı (önce Inspector referansı, yoksa Current).</summary>
+    private ItemDatabase ActiveDatabase => database != null ? database : ItemDatabase.Current;
 
-    /// <summary>Kuşanılmış eşyalar değişince tetiklenir (zar havuzu ve HUD dinler).</summary>
+    /// <summary>Satın alınmış ve etkin olan tüm eşya verileri.</summary>
+    public IReadOnlyList<ItemData> Owned
+    {
+        get
+        {
+            EnsureSynced();
+            return owned;
+        }
+    }
+
+    /// <summary>Uyumluluk: sahip olunan eşyaların etki kimlikleri.</summary>
+    public IReadOnlyList<ItemId> Equipped
+    {
+        get
+        {
+            EnsureSynced();
+            return equipped;
+        }
+    }
+
+    public int Slots => Mathf.Max(1, slots);
+
+    public int Count
+    {
+        get
+        {
+            EnsureSynced();
+            return owned.Count;
+        }
+    }
+
+    public bool IsFull => Count >= Slots;
+
+    /// <summary>Sahip olunan eşyalar veya kalıcı ilerleme değişince tetiklenir.</summary>
     public event Action OnChanged;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatic()
+    {
+        Instance = null;
+    }
 
     private void Awake()
     {
         Instance = this;
-        Load();
+        if (database != null) ItemDatabase.Current = database;
+        TrySubscribeAndSync();
+    }
+
+    private void OnEnable()
+    {
+        TrySubscribeAndSync();
+    }
+
+    private void Start()
+    {
+        TrySubscribeAndSync();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeProgress();
     }
 
     private void OnDestroy()
     {
+        UnsubscribeProgress();
         if (Instance == this) Instance = null;
     }
 
-    public bool Has(ItemId id)
+    /// <summary>Sahip olunan herhangi bir eşya verilen etkiye sahip mi?</summary>
+    public bool Has(ItemId effect)
     {
-        return equipped.Contains(id);
+        EnsureSynced();
+
+        for (int i = 0; i < owned.Count; i++)
+        {
+            ItemData item = owned[i];
+            if (item != null && item.Effect == effect) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Oyuncu bu eşyaya zaten sahip mi?</summary>
+    public bool Owns(ItemData item)
+    {
+        if (item == null || string.IsNullOrEmpty(item.Id)) return false;
+
+        EnsureSynced();
+        PlayerProgress progress = PlayerProgress.Instance;
+        return progress != null && progress.OwnsItem(item.Id);
     }
 
     /// <summary>
-    /// Eşyayı kuşanır ya da çıkarır. Şart tutmuyorsa kuşanmaz ve false döner.
+    /// Eşya satın alınabilir mi? Sahip olmama, boş yuva, stat şartı ve yeterli Kırıntı denetlenir.
     /// </summary>
-    public bool Toggle(ItemId id, out string reason)
+    public bool CanBuy(ItemData item, out string reason)
     {
+        if (item == null || string.IsNullOrEmpty(item.Id))
+        {
+            reason = "Geçersiz eşya.";
+            return false;
+        }
+
+        EnsureSynced();
+        PlayerProgress progress = PlayerProgress.Instance;
+        if (progress == null)
+        {
+            reason = "Kayıt sistemi hazır değil.";
+            return false;
+        }
+
+        if (progress.OwnsItem(item.Id))
+        {
+            reason = "Bu eşyaya zaten sahipsin.";
+            return false;
+        }
+
+        if (IsFull)
+        {
+            reason = "Eşya yuvaları dolu.";
+            return false;
+        }
+
+        if (!item.MeetsRequirement)
+        {
+            reason = item.RequirementText;
+            return false;
+        }
+
+        if (progress.Shards < item.Price)
+        {
+            reason = "Yeterli Kader Kırıntısı yok.";
+            return false;
+        }
+
         reason = string.Empty;
-
-        if (equipped.Contains(id))
-        {
-            equipped.Remove(id);
-            Save();
-            OnChanged?.Invoke();
-            return true;
-        }
-
-        ItemDefinition def = ItemCatalog.Get(id);
-
-        if (!def.Unlocked)
-        {
-            reason = def.LockText;
-            return false;
-        }
-
-        if (equipped.Count >= Mathf.Max(1, slots))
-        {
-            reason = "Eşya slotları dolu.";
-            return false;
-        }
-
-        equipped.Add(id);
-        Save();
-        OnChanged?.Invoke();
         return true;
     }
 
-    /// <summary>Eşya seçimini temizler (F9 sıfırlaması).</summary>
+    /// <summary>
+    /// Şartlar tutuyorsa Kırıntıyı harcar, eşyayı kalıcı kayda ekler ve önbelleği yeniler.
+    /// </summary>
+    public bool TryBuy(ItemData item, out string reason)
+    {
+        if (!CanBuy(item, out reason)) return false;
+
+        PlayerProgress progress = PlayerProgress.Instance;
+        int price = Mathf.Max(0, item.Price);
+
+        if (price > 0 && !progress.TrySpend(price))
+        {
+            reason = "Yeterli Kader Kırıntısı yok.";
+            return false;
+        }
+
+        progress.AddItem(item.Id);
+        RebuildCache();
+        reason = string.Empty;
+        return true;
+    }
+
+    /// <summary>Uyumluluk: eski Silahlık aç/kapa çağrısı artık desteklenmez.</summary>
+    public bool Toggle(ItemId id, out string reason)
+    {
+        reason = "Tüccar'dan satın al";
+        return false;
+    }
+
+    /// <summary>Uyumluluk: F9 sıfırlamasında eşya önbelleğini temizleyip bildirir.</summary>
     public void ClearAll()
     {
-        if (equipped.Count == 0) return;
-
-        equipped.Clear();
-        Save();
+        EnsureSynced();
+        RebuildCache();
         OnChanged?.Invoke();
     }
 
-    private void Load()
+    private void EnsureSynced()
     {
-        equipped.Clear();
-
-        int mask = PlayerPrefs.GetInt(Key, 0);
-
-        for (int i = 0; i < ItemCatalog.All.Length; i++)
+        if (subscribedProgress == null && PlayerProgress.Instance != null)
         {
-            ItemDefinition def = ItemCatalog.All[i];
-            int bit = 1 << (int)def.Id;
-
-            if ((mask & bit) == 0) continue;
-
-            // Şartı tutmayan bir eşya kayıtta kalmışsa kuşanılmış sayılmaz.
-            if (!def.Unlocked) continue;
-
-            equipped.Add(def.Id);
+            TrySubscribeAndSync();
         }
     }
 
-    private void Save()
+    private void TrySubscribeAndSync()
     {
-        int mask = 0;
-        for (int i = 0; i < equipped.Count; i++) mask |= 1 << (int)equipped[i];
+        if (database != null && ItemDatabase.Current == null)
+        {
+            ItemDatabase.Current = database;
+        }
 
-        PlayerPrefs.SetInt(Key, mask);
-        PlayerPrefs.Save();
+        PlayerProgress progress = PlayerProgress.Instance;
+        if (progress != null && subscribedProgress != progress)
+        {
+            UnsubscribeProgress();
+            subscribedProgress = progress;
+            subscribedProgress.OnProgressChanged += HandleProgressChanged;
+        }
+
+        RebuildCache();
+    }
+
+    private void UnsubscribeProgress()
+    {
+        if (subscribedProgress == null) return;
+        subscribedProgress.OnProgressChanged -= HandleProgressChanged;
+        subscribedProgress = null;
+    }
+
+    private void HandleProgressChanged()
+    {
+        RebuildCache();
+        OnChanged?.Invoke();
+    }
+
+    private void RebuildCache()
+    {
+        owned.Clear();
+        equipped.Clear();
+
+        PlayerProgress progress = PlayerProgress.Instance;
+        ItemDatabase db = ActiveDatabase;
+        if (progress == null || db == null || db.All == null) return;
+
+        IReadOnlyList<ItemData> all = db.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            ItemData item = all[i];
+            if (item == null || string.IsNullOrEmpty(item.Id)) continue;
+            if (!progress.OwnsItem(item.Id)) continue;
+
+            owned.Add(item);
+            if (!equipped.Contains(item.Effect))
+            {
+                equipped.Add(item.Effect);
+            }
+        }
     }
 }

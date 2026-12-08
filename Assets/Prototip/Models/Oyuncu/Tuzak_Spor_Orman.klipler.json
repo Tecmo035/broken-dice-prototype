@@ -1,0 +1,29 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Kapali",
+      "bas": 0,
+      "bit": 1,
+      "dongu": false
+    },
+    {
+      "ad": "Acilis",
+      "bas": 3,
+      "bit": 12,
+      "dongu": false
+    },
+    {
+      "ad": "Acik",
+      "bas": 14,
+      "bit": 15,
+      "dongu": false
+    },
+    {
+      "ad": "Kapanis",
+      "bas": 17,
+      "bit": 26,
+      "dongu": false
+    }
+  ]
+}

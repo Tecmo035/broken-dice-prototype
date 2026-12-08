@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f44dba7f56533d543bbbccaa45696834, type: 3}
+  m_Name: demir_kabuk
+  m_EditorClassIdentifier: Assembly-CSharp::LutufData
+  id: demir_kabuk
+  displayName: Demir Kabuk
+  effectText: "Vurulunca +0,4 sn ek dokunulmazl\u0131k kazan\u0131rs\u0131n."
+  flavor: "Ac\u0131y\u0131 hissetmek i\xE7in \xF6nce durman gerekir."
+  requiredStat: 3
+  requiredLevel: 3
+  effect: 15
+  value: 0.4
+  color: {r: 0.82, g: 0.5, b: 0.24, a: 1}

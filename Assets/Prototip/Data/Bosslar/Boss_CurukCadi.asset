@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553f188446f0e2c46a31ed0231bf76ef, type: 3}
+  m_Name: Boss_CurukCadi
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  bossName: "\xC7\xFCr\xFCk Cad\u0131"
+  title: "\xC7\xDCR\xDCK CADI"
+  subtitle: "K\u0131z\u0131n\u0131n G\xF6lgesi"
+  maxHealth: 750
+  moveSpeed: 2.6
+  bodyColor: {r: 0.36862746, g: 0.41960785, b: 0.22745098, a: 1}
+  shardReward: 150
+  telegraphTime: 0.7
+  attackInterval: 1.6
+  useCharge: 0
+  useRing: 1
+  ringCount: 16
+  useSpread: 1
+  spreadCount: 5
+  spreadAngle: 60
+  useSummon: 1
+  summonPrefab: {fileID: 3946312605160960133, guid: a0a092a3f3e9a5945a702585c84362c5, type: 3}
+  summonCount: 1
+  phaseThreshold: 0.5
+  phaseMode: 0
+  phase2SpeedMultiplier: 1.3
+  escapeRecoverDelay: 4
+  phaseLine: "\xC7\xDCR\xDCK CADI: K\u0131z\u0131m i\xE7in... her \u015Feyi \xE7\xFCr\xFCt\xFCr\xFCm!"

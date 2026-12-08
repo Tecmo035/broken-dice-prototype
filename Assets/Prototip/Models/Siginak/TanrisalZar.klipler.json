@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Idle",
+      "bas": 0,
+      "bit": 239,
+      "dongu": true
+    },
+    {
+      "ad": "Yuva_Parlama",
+      "bas": 241,
+      "bit": 270,
+      "dongu": false
+    }
+  ]
+}

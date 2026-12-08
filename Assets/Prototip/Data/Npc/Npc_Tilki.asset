@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dfe1b491d7ad849987dbff0e1f9184, type: 3}
+  m_Name: Npc_Tilki
+  m_EditorClassIdentifier: Assembly-CSharp::NpcData
+  npcName: Tilki
+  title: "Tarafs\u0131z g\xF6zc\xFC"
+  role: 4
+  color: {r: 0.86, g: 0.34, b: 0.24, a: 1}
+  greetLines:
+  - "Yedi par\xE7a, tek el. Hangisi seni tutuyor?"
+  - "\xD6l\xFCler konu\u015Fur, ta\u015Flar dinler. Ben sadece bakar\u0131m."
+  - "Ayn\u0131 zar iki kez d\xFC\u015Fmez; d\xFC\u015Fen hep sensin."
+  - "\xDC\xE7 ad\u0131m ileri, bir g\xF6lge geri. Koku tan\u0131d\u0131k."
+  - "Ta\xE7 k\u0131r\u0131ld\u0131\u011F\u0131nda g\xF6lgesi ikiye b\xF6l\xFCn\xFCr,
+    El\xE7i."
+  - "Kuyru\u011Fumda k\xFCl var; senin ad\u0131mlar\u0131nda h\xE2l\xE2 ate\u015F."
+  purchaseLines: []
+  poorLines: []

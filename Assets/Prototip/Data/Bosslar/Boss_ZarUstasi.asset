@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553f188446f0e2c46a31ed0231bf76ef, type: 3}
+  m_Name: Boss_ZarUstasi
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  bossName: "Zar Ustas\u0131"
+  title: ZAR USTASI
+  subtitle: "Huysuz Oymac\u0131"
+  maxHealth: 280
+  moveSpeed: 3.2
+  bodyColor: {r: 0.84705883, g: 0.8156863, b: 0.7372549, a: 1}
+  shardReward: 60
+  telegraphTime: 0.7
+  attackInterval: 1.6
+  useCharge: 1
+  useRing: 0
+  ringCount: 12
+  useSpread: 1
+  spreadCount: 5
+  spreadAngle: 50
+  useSummon: 0
+  summonPrefab: {fileID: 0}
+  summonCount: 2
+  phaseThreshold: 0.5
+  phaseMode: 1
+  phase2SpeedMultiplier: 1.3
+  escapeRecoverDelay: 4
+  phaseLine: "ZAR USTASI: K\u0131rma \u015Funu bir daha... Ben bu i\u015Fe kemik
+    koymam!"

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a569260e1192c64da4e8fee8e14ac1f, type: 3}
+  m_Name: CurukOrman
+  m_EditorClassIdentifier: Assembly-CSharp::RealmData
+  realmName: "\xC7\xFCr\xFCk Orman"
+  realmIndex: 1
+  floorColor: {r: 0.16862746, g: 0.14117648, b: 0.2, a: 1}
+  wallColor: {r: 0.12156863, g: 0.16470589, b: 0.11764706, a: 1}
+  lightColor: {r: 0.7254902, g: 0.5411765, b: 0.84705883, a: 1}
+  meleeEnemy: {fileID: 3946312605160960133, guid: a0a092a3f3e9a5945a702585c84362c5, type: 3}
+  rangedEnemy: {fileID: 8019252539461885554, guid: fe37666d78e7a414caec7647ef77adb3, type: 3}
+  eliteEnemy: {fileID: 0}
+  rangedRatio: 0.35
+  dungeons:
+  - {fileID: 11400000, guid: 3dc461da9c651114b82e01b1eb4a4d0d, type: 2}
+  - {fileID: 11400000, guid: e28e0d0f845161c49a3c00d8c68e8f22, type: 2}
+  - {fileID: 11400000, guid: cdadcab481ca8884996c8338c77ffcde, type: 2}
+  - {fileID: 11400000, guid: 350d0ce7abae3a04db65ef5f6dcea65c, type: 2}
+  - {fileID: 11400000, guid: 6df2404c19c42c343ac7b69c5ed8c056, type: 2}
+  - {fileID: 11400000, guid: 4e9ea47ef4bb9294d94d9ae4fdf12495, type: 2}
+  - {fileID: 11400000, guid: f0ad5b1db139a354da6c26029ee93a60, type: 2}
+  - {fileID: 11400000, guid: 4e508a0dbccc1f54587239d77a1aab81, type: 2}
+  - {fileID: 11400000, guid: 828b17d8fae647f40888843caa1620c7, type: 2}
+  fragmentIndex: 1

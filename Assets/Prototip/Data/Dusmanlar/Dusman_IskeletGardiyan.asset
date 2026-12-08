@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ae73af36672bc44e8c814a721e697d8, type: 3}
+  m_Name: Dusman_IskeletGardiyan
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  displayName: "\u0130skelet Gardiyan"
+  maxHealth: 45
+  moveSpeed: 3.6
+  shardReward: 4
+  attackRange: 1.9
+  telegraphTime: 0.6
+  attackCooldown: 1.3
+  attackKind: 0
+  sweepAngle: 110
+  aoeRadius: 2.5
+  preferredRange: 7
+  projectileSpeed: 7
+  projectileCount: 1
+  spreadAngle: 30
+  bodyColor: {r: 0.78431374, g: 0.7607843, b: 0.6901961, a: 1}
+  telegraphColor: {r: 1, g: 0.25, b: 0.2, a: 0.55}

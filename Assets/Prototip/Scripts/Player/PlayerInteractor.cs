@@ -16,6 +16,9 @@ public class PlayerInteractor : MonoBehaviour
     /// <summary>Şu anda menzildeki en yakın etkileşim; yoksa null.</summary>
     public Interactable Current { get; private set; }
 
+    /// <summary>Oyuncu bir nesneyle (sandık, NPC, sunak vb.) etkileşime geçtiğinde tetiklenir.</summary>
+    public event System.Action OnInteracted;
+
     private void Awake()
     {
         player = GetComponent<PlayerController>();
@@ -42,6 +45,7 @@ public class PlayerInteractor : MonoBehaviour
         if (kb == null || !kb.eKey.wasPressedThisFrame) return;
 
         Current.Interact(player);
+        OnInteracted?.Invoke();
     }
 
     private Interactable FindNearest()

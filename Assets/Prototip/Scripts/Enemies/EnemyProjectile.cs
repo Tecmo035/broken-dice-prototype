@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 /// <summary>
@@ -18,11 +19,63 @@ public class EnemyProjectile : MonoBehaviour
     [SerializeField, Tooltip("Oyuncuya verilen hasar.")]
     private int damage = 1;
 
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
+
     private readonly RaycastHit[] hitBuffer = new RaycastHit[16];
+
+    private Renderer[] modelRenderers;
+    private MaterialPropertyBlock colorBlock;
+    private Color tintColor = Color.white;
+    private bool hasTintColor;
 
     private Vector3 direction = Vector3.forward;
     private float age;
     private bool spent;
+
+    private void Awake()
+    {
+        RefreshModelRenderers();
+    }
+
+    /// <summary>
+    /// Model görsellerini yeniden tarar (çalışma zamanında model değiştiğinde çağrılabilir)
+    /// ve tanımlıysa renk tonunu uygular.
+    /// </summary>
+    public void RefreshModelRenderers()
+    {
+        Transform model = transform.Find("Model");
+        Renderer[] all = model != null
+            ? model.GetComponentsInChildren<Renderer>(true)
+            : GetComponentsInChildren<Renderer>(true);
+
+        int count = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (IsModelRenderer(all[i])) count++;
+        }
+
+        modelRenderers = new Renderer[count];
+        int index = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (IsModelRenderer(all[i]))
+            {
+                modelRenderers[index++] = all[i];
+            }
+        }
+
+        if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+        if (hasTintColor) ApplyColor();
+    }
+
+    /// <summary>Merminin tüm model görsellerine MaterialPropertyBlock ile renk uygular.</summary>
+    public void SetColor(Color color)
+    {
+        tintColor = color;
+        hasTintColor = true;
+        ApplyColor();
+    }
 
     /// <summary>Doğduktan hemen sonra yön, hız ve hasar buradan verilir.</summary>
     public void Setup(Vector3 newDirection, float newSpeed, int newDamage)
@@ -106,6 +159,32 @@ public class EnemyProjectile : MonoBehaviour
         }
 
         return found;
+    }
+
+    private static bool IsModelRenderer(Renderer r)
+    {
+        if (r == null) return false;
+        if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) return false;
+        if (r.GetComponent<TMP_Text>() != null || r.GetComponent<TextMesh>() != null) return false;
+        if (r.GetComponentInParent<TelegraphIndicator>() != null || r.GetComponentInParent<EnemyHealthBar>() != null) return false;
+        return true;
+    }
+
+    private void ApplyColor()
+    {
+        if (modelRenderers == null || modelRenderers.Length == 0) return;
+        if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+
+        for (int i = 0; i < modelRenderers.Length; i++)
+        {
+            Renderer r = modelRenderers[i];
+            if (r == null) continue;
+
+            r.GetPropertyBlock(colorBlock);
+            colorBlock.SetColor(BaseColorId, tintColor);
+            colorBlock.SetColor(LegacyColorId, tintColor);
+            r.SetPropertyBlock(colorBlock);
+        }
     }
 
     private void Despawn()

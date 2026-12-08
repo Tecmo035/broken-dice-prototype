@@ -22,6 +22,13 @@ public static class BuffIcons
     private static readonly Dictionary<BuffId, Texture2D> cache = new Dictionary<BuffId, Texture2D>();
     private static Texture2D emptySlot;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void StatikleriSifirla()
+    {
+        cache.Clear();
+        emptySlot = null;
+    }
+
     /// <summary>Buff'ın sembolü; ilk istekte üretilir, sonra önbellekten döner.</summary>
     public static Texture2D Get(BuffId id)
     {
@@ -102,10 +109,107 @@ public static class BuffIcons
                 Ring(tex, 21, 16, 7, c, 3);
                 break;
 
-            default:
+            case BuffId.Ruin:
                 // Yıkım: kalın çarpı.
                 Line(tex, 6, 6, 26, 26, c, 5);
                 Line(tex, 26, 6, 6, 26, c, 5);
+                break;
+
+            case BuffId.MinRollBonus:
+                // Kör Talih: yukarı ok + alt çizgi (en düşük atış tabanı yükselir).
+                Line(tex, 6, 7, 26, 7, c, 3);
+                Line(tex, 16, 11, 16, 25, c, 3);
+                Line(tex, 16, 25, 10, 19, c, 3);
+                Line(tex, 16, 25, 22, 19, c, 3);
+                break;
+
+            case BuffId.DamagePercent:
+                // Keskin Köşe / Ağır El: keskin yukarı bakan kılıç/kama ucu.
+                Line(tex, 16, 27, 8, 12, c, 3);
+                Line(tex, 16, 27, 24, 12, c, 3);
+                Line(tex, 10, 12, 22, 12, c, 3);
+                Line(tex, 16, 12, 16, 5, c, 3);
+                break;
+
+            case BuffId.CritThresholdMinus:
+                // Çatlak Göz: göz yayı ve merkez gözbebeği.
+                Arc(tex, 16, 10, 13, 35f, 145f, c, 3);
+                Arc(tex, 16, 22, 13, 215f, 325f, c, 3);
+                Disc(tex, 16, 16, 3, c);
+                break;
+
+            case BuffId.CritDamagePlus:
+                // Celladın Hükmü: elmas yıldız (4 uzun ışın).
+                Line(tex, 16, 4, 16, 28, c, 3);
+                Line(tex, 4, 16, 28, 16, c, 3);
+                Line(tex, 10, 10, 22, 22, c, 2);
+                Line(tex, 22, 10, 10, 22, c, 2);
+                Disc(tex, 16, 16, 4, c);
+                break;
+
+            case BuffId.DiceSpeedPercent:
+                // Rüzgâr İzi: iki ileri şevron.
+                Line(tex, 7, 24, 15, 16, c, 3);
+                Line(tex, 7, 8, 15, 16, c, 3);
+                Line(tex, 17, 24, 25, 16, c, 3);
+                Line(tex, 17, 8, 25, 16, c, 3);
+                break;
+
+            case BuffId.RollTimePercent:
+                // Kısa Karar: kum saati.
+                Line(tex, 8, 26, 24, 26, c, 3);
+                Line(tex, 8, 6, 24, 6, c, 3);
+                Line(tex, 9, 25, 23, 7, c, 2);
+                Line(tex, 23, 25, 9, 7, c, 2);
+                break;
+
+            case BuffId.CrackedLifetimePlus:
+                // İnatçı Kırık: çatlak kare zar.
+                Frame(tex, c, 2);
+                Line(tex, 11, 26, 16, 18, c, 3);
+                Line(tex, 16, 18, 13, 12, c, 3);
+                Line(tex, 13, 12, 20, 6, c, 3);
+                break;
+
+            case BuffId.InvulnPlus:
+                // Demir Kabuk: kalkan silüeti.
+                Line(tex, 7, 25, 25, 25, c, 3);
+                Line(tex, 7, 25, 7, 14, c, 3);
+                Line(tex, 25, 25, 25, 14, c, 3);
+                Line(tex, 7, 14, 16, 5, c, 3);
+                Line(tex, 25, 14, 16, 5, c, 3);
+                break;
+
+            case BuffId.ShardBonusPercent:
+                // Kader Toplayıcı: dörtgen kristal / kırıntı.
+                Line(tex, 16, 27, 25, 16, c, 3);
+                Line(tex, 25, 16, 16, 5, c, 3);
+                Line(tex, 16, 5, 7, 16, c, 3);
+                Line(tex, 7, 16, 16, 27, c, 3);
+                Disc(tex, 16, 16, 3, c);
+                break;
+
+            case BuffId.DashCooldownPercent:
+                // Gölge Adımı: eğik sıçrama çizgisi + izler.
+                Line(tex, 6, 10, 24, 22, c, 3);
+                Line(tex, 24, 22, 17, 23, c, 3);
+                Line(tex, 24, 22, 22, 15, c, 3);
+                Line(tex, 6, 17, 13, 21, c, 2);
+                Line(tex, 11, 7, 18, 11, c, 2);
+                break;
+
+            case BuffId.LowRollDamagePercent:
+                // Küçük Yüzün Öfkesi: tek noktalı zar yüzü + öfke çizgisi.
+                Frame(tex, c, 2);
+                Disc(tex, 16, 16, 4, c);
+                Line(tex, 7, 25, 11, 21, c, 2);
+                Line(tex, 25, 25, 21, 21, c, 2);
+                break;
+
+            default:
+                // Yedek: kalın çarpı.
+                Line(tex, 6, 6, 26, 26, c, 4);
+                Line(tex, 26, 6, 6, 26, c, 4);
                 break;
         }
 

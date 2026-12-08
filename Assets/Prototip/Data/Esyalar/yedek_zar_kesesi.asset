@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e16596916da2c649b4afbcb3aae47e7, type: 3}
+  m_Name: yedek_zar_kesesi
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: yedek_zar_kesesi
+  displayName: Yedek Zar Kesesi
+  effectText: "Zar say\u0131s\u0131 +1"
+  flavor: "\u0130\xE7inden arada t\u0131k\u0131rt\u0131 gelir, ama zarlar genelde
+    uysald\u0131r."
+  effect: 3
+  requiredStat: 3
+  requiredLevel: 3
+  price: 300
+  color: {r: 0.5, g: 0.9, b: 1, a: 1}

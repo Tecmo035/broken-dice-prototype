@@ -1,0 +1,71 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Idle",
+      "bas": 0,
+      "bit": 89,
+      "dongu": true
+    },
+    {
+      "ad": "Idle_Var1",
+      "bas": 91,
+      "bit": 170,
+      "dongu": false
+    },
+    {
+      "ad": "Idle_Var2",
+      "bas": 172,
+      "bit": 251,
+      "dongu": false
+    },
+    {
+      "ad": "Run",
+      "bas": 253,
+      "bit": 276,
+      "dongu": true
+    },
+    {
+      "ad": "Dash",
+      "bas": 278,
+      "bit": 291,
+      "dongu": false
+    },
+    {
+      "ad": "Throw",
+      "bas": 293,
+      "bit": 306,
+      "dongu": false
+    },
+    {
+      "ad": "Recall",
+      "bas": 308,
+      "bit": 325,
+      "dongu": false
+    },
+    {
+      "ad": "Hit",
+      "bas": 327,
+      "bit": 338,
+      "dongu": false
+    },
+    {
+      "ad": "Death",
+      "bas": 340,
+      "bit": 399,
+      "dongu": false
+    },
+    {
+      "ad": "Interact",
+      "bas": 401,
+      "bit": 430,
+      "dongu": false
+    },
+    {
+      "ad": "Siginak_Donus",
+      "bas": 432,
+      "bit": 491,
+      "dongu": false
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3add6ee6973de9347932c34a6f4feb75, type: 3}
+  m_Name: Ayar_Orman
+  m_EditorClassIdentifier: Assembly-CSharp::AlanGorselAyari
+  alanAdi: Orman
+  malzeme: {fileID: 2100000, guid: 55193f13d7d095b48ae9503d38b7a90e, type: 2}
+  dusmanMalzemesi: {fileID: 2100000, guid: 27c42b6a232db1649a7afbf118611d0b, type: 2}
+  volumeProfili: {fileID: 11400000, guid: 9f6cbf7f036dd2843acb3c9eee315342, type: 2}
+  ortamIsigiRengi: {r: 0.16470589, g: 0.13333334, b: 0.2, a: 1}
+  sisAcik: 1
+  sisRengi: {r: 0.039215688, g: 0.02745098, b: 0.0627451, a: 1}
+  sisYogunlugu: 0.009
+  ustSolmaBaslangic: 4.5
+  ustSolmaBitis: 10.5
+  ustSolmaRengi: {r: 0.03137255, g: 0.019607844, b: 0.050980393, a: 1}
+  altSolmaBaslangic: -0.3
+  altSolmaBitis: -5.5
+  altSolmaRengi: {r: 0.02745098, g: 0.023529412, b: 0.047058824, a: 1}
+  yonluIsikAcik: 1
+  yonluIsikSiddeti: 0.45
+  yonluIsikRengi: {r: 0.78431374, g: 0.7372549, b: 0.8784314, a: 1}

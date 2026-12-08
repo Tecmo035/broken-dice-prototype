@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Idle",
+      "bas": 0,
+      "bit": 59,
+      "dongu": true
+    },
+    {
+      "ad": "Walk",
+      "bas": 61,
+      "bit": 90,
+      "dongu": true
+    }
+  ]
+}

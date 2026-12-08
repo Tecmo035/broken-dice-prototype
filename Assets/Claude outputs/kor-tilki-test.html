@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kor — Tilki Test Modeli</title>
+<style>
+  :root { --bg:#0d0c10; --panel:rgba(20,18,24,.82); --line:#2c2833; --text:#ece6da; --muted:#9a93a3; --accent:#ff9a3c; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden; }
+  canvas { display:block; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  .hud { position:fixed; left:16px; top:16px; max-width:calc(100% - 32px); pointer-events:none; }
+  .hud h1 { margin:0; font-size:18px; font-weight:650; }
+  .hud p { margin:4px 0 0; font-size:13px; color:var(--muted); }
+  .bar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+         background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px; max-width:calc(100% - 32px); box-sizing:border-box; backdrop-filter:blur(6px); }
+  button { background:#1d1a22; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; }
+  button:hover { border-color:#4a4352; }
+  button.on { border-color:var(--accent); color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="hud">
+  <h1>Kor — Sığınak tilkisi</h1>
+  <p>Test modeli v4 · sürükle: döndür · tekerlek/iki parmak: yakınlaştır</p>
+</div>
+<div class="bar">
+  <button id="bIso">İzometrik kamera</button>
+  <button id="bWalk">Yürü</button>
+  <button id="bPet">Sev</button>
+  <button id="bDie" class="on">Ağızda zar</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// =====================================================================
+//  Yardımcılar
+// =====================================================================
+const V3 = THREE.Vector3;
+const lin = h => new THREE.Color(h).convertSRGBToLinear();     // sRGB renkleri doğrusal uzaya çevir
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ss = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const damp = (cur, tgt, rate, dt) => cur + (tgt - cur) * (1 - Math.exp(-rate * dt));  // kare hızından bağımsız yumuşatma
+// Anahtar karelerden yumuşak değer: [[t, v], ...]
+function keyed(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
+    if (t <= t1) { const u = (t - t0) / (t1 - t0); return v0 + (v1 - v0) * (u * u * (3 - 2 * u)); }
+  }
+  return keys[keys.length - 1][1];
+}
+function hash(x) { const s = Math.sin(x * 127.1) * 43758.5453; return s - Math.floor(s); }
+
+const COL = {
+  orange: lin(0xd65f27), back: lin(0x9a3a15), deep: lin(0xb9481c), cream: lin(0xf2e5cf),
+  black: lin(0x1c1616), nose: lin(0x110d0e), ember: lin(0xff8a2a), hot: lin(0xffd58a), char: lin(0x5a2410), sock: lin(0x3a2a22)
+};
+const mixC = (a, b, t) => a.clone().lerp(b, clamp01(t));
+
+// =====================================================================
+//  Sahne
+// =====================================================================
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = lin(0x0d0c10);
+scene.fog = new THREE.Fog(lin(0x0d0c10), 8, 18);
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 100);
+
+scene.add(new THREE.HemisphereLight(0x6a7896, 0x1a1410, 0.75));
+const key = new THREE.DirectionalLight(0xffe4c4, 1.35);
+key.position.set(3, 5.5, 3.5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x86aaff, 1.0);
+rim.position.set(-3, 2.5, -4); scene.add(rim);
+
+// Zemin: ortası hafif aydınlık taş disk
+{
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  grad.addColorStop(0, '#2a2730'); grad.addColorStop(1, '#141317');
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.025})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(4.5, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.25, 2.28, 96), new THREE.MeshBasicMaterial({ color: 0x3a3240, transparent: true, opacity: 0.5 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; scene.add(ring);
+}
+
+// =====================================================================
+//  Kürk malzemesi: köşe renkleri + "glow" özniteliği (kuyruk ucundaki kor)
+// =====================================================================
+const timeU = { value: 0 };
+const furMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+furMat.onBeforeCompile = sh => {
+  sh.uniforms.uTime = timeU;
+  sh.vertexShader = 'attribute float glow;\nvarying float vGlow;\n' +
+    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGlow = glow;');
+  sh.fragmentShader = 'uniform float uTime;\nvarying float vGlow;\n' +
+    sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       float fl = 0.85 + 0.12 * sin(uTime * 13.0) + 0.08 * sin(uTime * 7.3 + 1.7);
+       totalEmissiveRadiance += vGlow * vec3(1.0, 0.42, 0.08) * 2.4 * fl;`);
+};
+
+// =====================================================================
+//  Tüp: bir eğri boyunca akan, kesiti değişken, kesintisiz yüzey
+//  (gövde, baş, bacaklar ve kuyruk bununla üretilir — dikiş yok)
+// =====================================================================
+class Tube {
+  constructor(samples, seg, parent) {
+    this.S = samples; this.R = seg;
+    const n = samples * seg + 2;
+    this.pos = new Float32Array(n * 3); this.col = new Float32Array(n * 3); this.glw = new Float32Array(n);
+    const g = this.geo = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
+    g.setAttribute('glow', new THREE.BufferAttribute(this.glw, 1));
+    const idx = [], S = samples, R = seg, sc = S * R, ec = S * R + 1;
+    for (let i = 0; i < S - 1; i++) for (let j = 0; j < R; j++) {
+      const a = i * R + j, b = (i + 1) * R + j, c = i * R + (j + 1) % R, d = (i + 1) * R + (j + 1) % R;
+      idx.push(a, b, c, b, d, c);
+    }
+    for (let j = 0; j < R; j++) {
+      idx.push(sc, j, (j + 1) % R);
+      idx.push(ec, (S - 1) * R + (j + 1) % R, (S - 1) * R + j);
+    }
+    g.setIndex(idx);
+    this.mesh = new THREE.Mesh(g, furMat);
+    this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
+    parent.add(this.mesh);
+    this._c = []; for (let i = 0; i < samples; i++) this._c.push(new V3());
+  }
+  // pointAt(t)->V3, ref: kesitin "üst" yönü, shape(t,cos,sin)->[rx,ry,oy], color(t,cos,sin)->[Color, glow]
+  update(pointAt, ref, shape, color) {
+    const { S, R, pos, col, glw, _c } = this;
+    for (let i = 0; i < S; i++) _c[i].copy(pointAt(i / (S - 1)));
+    const T = new V3(), N = new V3(), B = new V3(), P = new V3();
+    for (let i = 0; i < S; i++) {
+      const t = i / (S - 1);
+      T.subVectors(_c[Math.min(S - 1, i + 1)], _c[Math.max(0, i - 1)]).normalize();
+      N.copy(ref).addScaledVector(T, -ref.dot(T)).normalize();
+      B.crossVectors(N, T);
+      for (let j = 0; j < R; j++) {
+        const th = j / R * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th);
+        const [rx, ry, oy] = shape(t, cs, sn);
+        P.copy(_c[i]).addScaledVector(N, oy + ry * cs).addScaledVector(B, rx * sn);
+        const k = i * R + j;
+        pos[k * 3] = P.x; pos[k * 3 + 1] = P.y; pos[k * 3 + 2] = P.z;
+        if (color) { const [c, gl] = color(t, cs, sn, i, j); col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; glw[k] = gl; }
+      }
+    }
+    // Uç kapakları
+    const sc = S * R, ec = S * R + 1;
+    pos.set([_c[0].x, _c[0].y, _c[0].z], sc * 3); pos.set([_c[S - 1].x, _c[S - 1].y, _c[S - 1].z], ec * 3);
+    if (color) {
+      col.set([col[0], col[1], col[2]], sc * 3); glw[sc] = glw[0];
+      const l = (S - 1) * R; col.set([col[l * 3], col[l * 3 + 1], col[l * 3 + 2]], ec * 3); glw[ec] = glw[l];
+      this.geo.attributes.color.needsUpdate = true; this.geo.attributes.glow.needsUpdate = true;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.computeVertexNormals();
+  }
+}
+const UP = new V3(0, 1, 0), FWD = new V3(0, 0, 1);
+
+// =====================================================================
+//  Tilki hiyerarşisi
+// =====================================================================
+const fox = new THREE.Group(); scene.add(fox);        // dünyada yürüyen kök
+const bodyG = new THREE.Group(); fox.add(bodyG);      // zıplama / sallanma alan gövde
+
+// ---- Gövde (kuyruk kökünden boyna tek yüzey)
+const spine = new THREE.CatmullRomCurve3([
+  new V3(0, 0.58, -0.48), new V3(0, 0.61, -0.36), new V3(0, 0.60, -0.10),
+  new V3(0, 0.59, 0.10), new V3(0, 0.64, 0.26), new V3(0, 0.80, 0.38), new V3(0, 0.98, 0.45)
+], false, 'centripetal');
+const body = new Tube(56, 30, bodyG);
+const bodyShape = (t, cs, sn) => {
+  let rx = keyed([[0, .03], [.035, .11], [.09, .18], [.2, .215], [.45, .19], [.62, .21], [.76, .195], [.9, .14], [1, .13]], t);
+  let ry = keyed([[0, .03], [.035, .12], [.09, .2], [.2, .23], [.45, .21], [.62, .24], [.76, .215], [.9, .15], [1, .14]], t);
+  const oy = keyed([[0, 0], [.5, 0], [.65, -.04], [.8, -.035], [1, 0]], t);
+  // Göğüs püskülü: alt tarafta yumuşak kabarıklık
+  const tuft = ss(.58, .7, t) * (1 - ss(.82, .95, t)) * ss(-.4, -.95, cs);
+  const k = 1 + 0.12 * tuft;
+  return [rx * k, ry * k, oy];
+};
+const bodyColor = (t, cs, sn, i, j) => {
+  let c = COL.orange.clone();
+  c.lerp(COL.back, 0.45 * ss(0.55, 1, cs) * ss(0.05, 0.25, t));               // sırtta koyu şerit
+  const bellyAmt = ss(-0.15, -0.7, cs) * (t > 0.5 ? ss(0.5, 0.62, t) : 0.35);  // göğüs ve boyun altı krem
+  c.lerp(COL.cream, bellyAmt);
+  c.multiplyScalar(0.94 + 0.08 * hash(i * 31.7 + j * 7.1));                    // hafif kürk dokusu
+  return [c, 0];
+};
+body.update(t => spine.getPoint(t), UP, bodyShape, bodyColor);
+
+// ---- Baş (kendi pivotu; baş hareketleri için)
+const headG = new THREE.Group(); headG.position.set(0, 1.06, 0.5); headG.scale.setScalar(1.45); bodyG.add(headG);
+const headCurve = new THREE.CatmullRomCurve3([
+  new V3(0, 0.05, -0.23), new V3(0, 0.06, -0.06), new V3(0, 0.03, 0.09), new V3(0, -0.03, 0.16), new V3(0, -0.045, 0.225)
+], false, 'centripetal');
+const headShape = (t, cs, sn) => {
+  const rx = keyed([[0, .02], [.06, .12], [.16, .182], [.35, .2], [.58, .145], [.82, .095], [.94, .055], [1, .004]], t);
+  const ry = keyed([[0, .02], [.06, .115], [.16, .17], [.35, .155], [.58, .105], [.82, .07], [.94, .042], [1, .004]], t);
+  const oy = keyed([[0, 0], [.35, -.02], [.6, -.02], [1, 0]], t);
+  // Yanak kabarıklığı (tilkinin karakteristik yanak tüyleri)
+  const ruff = ss(.2, .36, t) * (1 - ss(.46, .6, t)) * ss(.35, .9, Math.abs(sn)) * ss(.35, -.45, cs);
+  const k = 1 + 0.42 * ruff;
+  return [rx * k, ry * k, oy];
+};
+const headColor = (t, cs, sn, i, j) => {
+  let c = COL.orange.clone();
+  c.lerp(COL.deep, 0.35 * ss(0.6, 1, cs) * ss(0.45, 0.7, t));                    // burun sırtı biraz koyu
+  c.lerp(COL.cream, ss(-0.05, -0.5, cs) * ss(0.22, 0.32, t) * (1 - ss(0.93, 0.96, t))); // çene, yanak altı
+  c.lerp(COL.nose, ss(0.94, 0.975, t));                                            // burun ucu
+  c.multiplyScalar(0.95 + 0.07 * hash(i * 13.3 + j * 3.7));
+  return [c, 0];
+};
+const head = new Tube(44, 28, headG);
+head.update(t => headCurve.getPoint(t), UP, headShape, headColor);
+
+// Gözler: baş yüzeyine oturtulur
+const eyeMat = new THREE.MeshStandardMaterial({ color: lin(0x0c0706), roughness: 0.1 });
+const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const scleraMat = new THREE.MeshStandardMaterial({ color: lin(0xfbf6ec), roughness: 0.25 });
+const irisMat = new THREE.MeshStandardMaterial({ color: lin(0xd98a1f), emissive: lin(0x7a3a05), emissiveIntensity: 0.25, roughness: 0.2 });
+const browMat = new THREE.MeshStandardMaterial({ color: lin(0x2e1f18), roughness: 0.9 });
+const eyes = [];
+{
+  const t = 0.47, c = headCurve.getPoint(t), T = headCurve.getTangent(t).normalize();
+  const N = UP.clone().addScaledVector(T, -UP.dot(T)).normalize(), B = new V3().crossVectors(N, T);
+  [1, -1].forEach(side => {
+    const th = 0.55 * side, cs = Math.cos(th), sn = Math.sin(th);
+    const [rx, ry, oy] = headShape(t, cs, sn);
+    const p = c.clone().addScaledVector(N, oy + ry * cs).addScaledVector(B, rx * sn);
+    const normal = N.clone().multiplyScalar(cs / ry).addScaledVector(B, sn / rx).normalize();
+    const pivot = new THREE.Group(); pivot.position.copy(p).addScaledVector(normal, -0.03);
+    pivot.quaternion.setFromUnitVectors(new V3(0, 0, 1), normal.clone().add(new V3(0, 0, 0.7)).normalize());  // biraz öne bakar
+    headG.add(pivot);
+    const e = new THREE.Group(); pivot.add(e);
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.052, 28, 18), scleraMat); sclera.scale.set(1, 1.15, 0.62); e.add(sclera);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.031, 24, 16), irisMat); iris.scale.set(1, 1.1, 0.45); iris.position.set(0.004 * side, -0.002, 0.021); e.add(iris);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.018, 20, 12), eyeMat); pupil.scale.set(1, 1.15, 0.4); pupil.position.set(0.005 * side, -0.002, 0.029); e.add(pupil);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), glintMat); gl.position.set(0.016 * side, 0.016, 0.035); e.add(gl);
+    const gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), glintMat); gl2.position.set(-0.006 * side, -0.014, 0.036); e.add(gl2);
+    // Kaş: kalın, kavisli
+    const brow = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 8, 16, 1.7), browMat);
+    brow.position.set(-0.004 * side, 0.058, 0.012); brow.rotation.set(0, 0, (Math.PI - 1.7) / 2 + 0.12 * side); pivot.add(brow);
+    eyes.push(e);
+  });
+}
+
+// Tüy püskülü: yöne doğru uzanan küçük koni
+const creamMat = new THREE.MeshStandardMaterial({ color: COL.cream.clone(), roughness: 0.9 });
+const orangeMat = new THREE.MeshStandardMaterial({ color: COL.orange.clone(), roughness: 0.9 });
+const sockMat = new THREE.MeshStandardMaterial({ color: COL.sock.clone(), roughness: 0.85 });
+function tuft(parent, pos, dir, len, rad, mat) {
+  const g = new THREE.ConeGeometry(rad, len, 7); g.translate(0, len / 2, 0);
+  const m = new THREE.Mesh(g, mat); m.position.copy(pos);
+  m.quaternion.setFromUnitVectors(UP, dir.clone().normalize()); m.castShadow = true;
+  parent.add(m); return m;
+}
+// Yanak püskülleri (her iki yanda üçer, dışa ve aşağı)
+[1, -1].forEach(s => {
+  [[0.0, 0.0, 0.075, 0.042], [-0.035, 0.03, 0.065, 0.038], [-0.065, -0.02, 0.055, 0.032]].forEach(([dz, dy, l, r]) =>
+    tuft(headG, new V3(0.155 * s, -0.035 + dy, 0.06 + dz), new V3(s, -0.3 + dy * 3, -0.35), l, r, creamMat));
+});
+// Tepedeki küçük perçem
+[[-0.02, -0.4], [0.02, 0.4], [0, 0]].forEach(([x, a]) => tuft(headG, new V3(x, 0.15, 0.02), new V3(a, 1, -0.6), 0.07, 0.025, orangeMat));
+// Göğüs yelesi
+[[0, 0.66, 0.36, 0.13], [0.06, 0.7, 0.35, 0.11], [-0.06, 0.7, 0.35, 0.11], [0.1, 0.77, 0.34, 0.09], [-0.1, 0.77, 0.34, 0.09],
+ [0.03, 0.6, 0.33, 0.1], [-0.03, 0.6, 0.33, 0.1]].forEach(([x, y, z, l]) =>
+  tuft(bodyG, new V3(x, y, z), new V3(x * 2, -1, 0.55), l, 0.045, creamMat));
+
+// Burun ve gülümseme
+const noseMat = new THREE.MeshStandardMaterial({ color: lin(0x0e0a0a), roughness: 0.18 });
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.034, 20, 14), noseMat);
+nose.scale.set(1.3, 0.85, 0.95); nose.position.set(0, -0.035, 0.222); headG.add(nose);
+const smile = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0055, 6, 14, 2.0), browMat);
+smile.position.set(0, -0.078, 0.18); smile.rotation.set(-0.35, 0, -Math.PI / 2 - 1.0); headG.add(smile);
+
+// Kulaklar: tabanı turuncu, ucu koyu kahve, içi krem
+const ears = [];
+function earGeo(r, h, inner) {
+  const g = new THREE.ConeGeometry(r, h, 16, 6, true);
+  g.translate(0, h / 2, 0);
+  const p = g.attributes.position, cols = new Float32Array(p.count * 3), gl = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i) / h;
+    const c = inner ? mixC(COL.cream, lin(0xb79c84), ss(0.7, 1, y)) : mixC(COL.orange, COL.sock, ss(0.45, 0.7, y));
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  g.setAttribute('glow', new THREE.BufferAttribute(gl, 1));
+  return g;
+}
+[1, -1].forEach(s => {
+  const ear = new THREE.Group(); ear.position.set(0.112 * s, 0.15, -0.06);
+  ear.rotation.set(-0.12, 0, -0.26 * s); headG.add(ear);
+  const outer = new THREE.Mesh(earGeo(0.105, 0.235, false), furMat); outer.scale.set(1, 1, 0.42); outer.castShadow = true; ear.add(outer);
+  const innerM = new THREE.Mesh(earGeo(0.07, 0.16, true), furMat); innerM.scale.set(1, 1, 0.22); innerM.position.set(0, 0.015, 0.022); ear.add(innerM);
+  [[-0.025, 0.02, 0.5], [0.0, 0.03, 0.62], [0.025, 0.02, 0.5]].forEach(([x, y, l]) =>
+    tuft(ear, new V3(x, y + 0.01, 0.028), new V3(x * 2, 1, 0.12), 0.06 * l + 0.03, 0.016, creamMat));
+  ear.userData.base = ear.rotation.clone(); ears.push(ear);
+});
+
+// Ağızdaki kemik zar
+function pipTexture(n) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#2a201a';
+  ({ 1: [[64, 64]], 2: [[36, 36], [92, 92]], 3: [[34, 34], [64, 64], [94, 94]], 4: [[36, 36], [92, 36], [36, 92], [92, 92]],
+     5: [[34, 34], [94, 34], [64, 64], [34, 94], [94, 94]], 6: [[36, 30], [92, 30], [36, 64], [92, 64], [36, 98], [92, 98]] })[n]
+    .forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill(); });
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+const die = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.085, 0.085),
+  [1, 6, 2, 5, 3, 4].map(n => new THREE.MeshStandardMaterial({ map: pipTexture(n), roughness: 0.5 })));
+die.position.set(0, -0.115, 0.17); die.rotation.set(0.3, 0.6, 0.15); die.castShadow = true; headG.add(die);
+
+// ---- Bacaklar (iki kemikli ters kinematik; tüpler her kare yeniden şekillenir)
+const LEGS = [
+  { hip: new V3(0.08, 0.5, 0.27), a: 0.23, b: 0.25, phase: 0.25, r: [.08, .08, .058, .05, .064, .026] },  // sol ön
+  { hip: new V3(-0.08, 0.5, 0.27), a: 0.23, b: 0.25, phase: 0.75, r: [.08, .08, .058, .05, .064, .026] }, // sağ ön
+  { hip: new V3(0.09, 0.53, -0.3), a: 0.25, b: 0.28, phase: 0.0, r: [.1, .105, .068, .052, .066, .026] },   // sol arka
+  { hip: new V3(-0.09, 0.53, -0.3), a: 0.25, b: 0.28, phase: 0.5, r: [.1, .105, .068, .052, .066, .026] }   // sağ arka
+];
+LEGS.forEach(L => {
+  L.tube = new Tube(26, 14, fox);
+  L.rest = new V3(L.hip.x * 1.35, 0.07, L.hip.z + 0.03);
+  L.pts = [new V3(), new V3(), new V3(), new V3(), new V3(), new V3()];
+  L.curve = new THREE.CatmullRomCurve3(L.pts, false, 'centripetal');
+  L.toes = [-1, 0, 1].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), sockMat); m.scale.set(1, 0.8, 1.2); m.castShadow = true; fox.add(m); return m; });
+});
+const hipW = new V3(), footT = new V3(), dirV = new V3(), perp = new V3(), SIDE = new V3(1, 0, 0);
+function solveLeg(L, foot) {
+  hipW.copy(L.hip).applyMatrix4(bodyG.matrix);                // kalça, gövde hareketiyle birlikte
+  dirV.subVectors(foot, hipW);
+  let d = dirV.length(); dirV.normalize();
+  d = Math.min(d, L.a + L.b - 0.002);
+  const cosA = clamp01((L.a * L.a + d * d - L.b * L.b) / (2 * L.a * d) * 0.5 + 0.5) * 2 - 1;
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  perp.crossVectors(SIDE, dirV).normalize();                  // eklem geriye doğru bükülür
+  const knee = hipW.clone().addScaledVector(dirV, L.a * cosA).addScaledVector(perp, L.a * sinA);
+  const ankle = hipW.clone().addScaledVector(dirV, d);
+  L.pts[0].copy(hipW).add(new V3(0, 0.07, 0));
+  L.pts[1].copy(hipW);
+  L.pts[2].copy(knee);
+  L.pts[3].copy(ankle);
+  L.pts[4].copy(ankle).add(new V3(0, -0.035, 0.05));          // pati
+  L.pts[5].copy(ankle).add(new V3(0, -0.04, 0.085));            // pati ucu
+  L.toes.forEach((m, k) => m.position.copy(L.pts[5]).add(new V3((k - 1) * 0.032, -0.008 - (k === 1 ? 0 : 0.004), k === 1 ? 0.01 : 0)));
+  const r = L.r;
+  L.tube.update(t => L.curve.getPoint(t), FWD,
+    (t) => { const v = keyed([[0, r[0]], [.2, r[1]], [.4, r[2]], [.6, r[3]], [.8, r[4]], [1, r[5]]], t); return [v, v * (t > 0.7 ? 0.75 : 1), 0]; },
+    (t, cs, sn, i, j) => { const c = mixC(COL.orange, COL.sock, ss(0.4, 0.55, t)); c.multiplyScalar(0.95 + 0.06 * hash(i * 5.1 + j)); return [c, 0]; });
+}
+
+// ---- Kuyruk (zincir; her kare dalga ile yeniden şekillenir)
+const TAIL_N = 14, TAIL_SEG = 0.066;
+const tailPts = []; for (let i = 0; i < TAIL_N; i++) tailPts.push(new V3());
+const tailCurve = new THREE.CatmullRomCurve3(tailPts, false, 'centripetal');
+const tail = new Tube(80, 30, fox);
+const tailBase = new V3(0, 0.63, -0.4);
+const tailTipW = new V3();
+function buildTail(t, wag, lift) {
+  const p = tailBase.clone().applyMatrix4(bodyG.matrix);
+  let dir = new V3(0, -0.22, -1).normalize();
+  const side = new V3();
+  for (let i = 0; i < TAIL_N; i++) {
+    tailPts[i].copy(p);
+    const u = i / (TAIL_N - 1);
+    // Önce aşağı sarkar, sonra yukarı kıvrılır; yürürken biraz kalkar
+    const pitch = keyed([[0, 0.1], [.3, 0.02], [.6, -0.07], [1, -0.13]], u) - lift * 0.05;
+    side.crossVectors(dir, UP).normalize();
+    dir.applyAxisAngle(side, pitch);
+    dir.applyAxisAngle(UP, Math.sin(t * wag.speed - i * 0.42) * wag.amp * (0.3 + u));
+    dir.normalize();
+    p.addScaledVector(dir, TAIL_SEG);
+  }
+  tail.update(tt => tailCurve.getPoint(tt), UP,
+    (u, cs, sn) => {
+      const r = keyed([[0, .09], [.15, .13], [.5, .205], [.74, .19], [.88, .115], [1, .008]], u);
+      const th = Math.atan2(sn, cs);
+      const ridge = Math.pow(0.5 + 0.5 * Math.sin(th * 6 + u * 10), 3);   // uzunlamasına tüy tutamları
+      const layer = Math.pow((u * 7) % 1, 1.5);                              // üst üste binen katmanlar
+      const k = 1 + 0.17 * ridge * (0.35 + 0.65 * layer) * ss(0.08, 0.25, u) * (1 - ss(0.82, 0.95, u));
+      return [r * k, r * 1.02 * k, 0];
+    },
+    (u, cs, sn, i, j) => {
+      let c = COL.orange.clone();
+      c.lerp(COL.back, 0.35 * ss(0.4, 1, cs));
+      c.lerp(COL.char, ss(0.62, 0.76, u));                     // korun başladığı kömürleşmiş bölge
+      c.lerp(COL.ember, ss(0.76, 0.86, u));
+      c.lerp(COL.hot, ss(0.88, 0.98, u));
+      c.multiplyScalar(0.95 + 0.07 * hash(i * 9.7 + j * 2.3));
+      return [c, ss(0.74, 0.92, u)];
+    });
+  tailTipW.copy(tailCurve.getPoint(0.93));
+}
+
+// =====================================================================
+//  Animasyonlu alev (gürültü tabanlı shader, kameraya dönük)
+// =====================================================================
+const flameVS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+const flameFS = `
+  uniform float uTime; uniform float uWind; uniform float uSeed; uniform float uHot; varying vec2 vUv;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+    return mix(mix(h(i), h(i+vec2(1,0)), u.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), u.x), u.y); }
+  float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<5;i++){ v += a*n(p); p *= 2.03; a *= .5; } return v; }
+  void main(){
+    float y = vUv.y;
+    float x = vUv.x - 0.5 - uWind * y * y;
+    float t = uTime + uSeed;
+    float n1 = fbm(vec2(x*3.2, y*2.6 - t*2.4));
+    float n2 = fbm(vec2(x*6.5 + 4.1, y*5.5 - t*3.6));
+    x += (n1 - 0.5) * 0.28 * y;
+    float w = mix(0.26, 0.015, pow(y, 0.75)) * (0.55 + 0.45 * smoothstep(0.0, 0.18, y));
+    float d = abs(x) / max(w, 0.001);
+    float shape = 1.0 - smoothstep(0.45, 1.0, d + (n2 - 0.5) * 0.7 * y);
+    shape *= 1.0 - smoothstep(0.55, 1.0, y + (n1 - 0.5) * 0.45);
+    shape *= smoothstep(0.0, 0.07, y);
+    float core = (1.0 - smoothstep(0.0, 0.75, d + y * 1.1)) * uHot;
+    vec3 col = mix(vec3(0.55, 0.05, 0.0), vec3(1.0, 0.36, 0.03), shape);
+    col = mix(col, vec3(1.0, 0.72, 0.22), core);
+    col = mix(col, vec3(1.0, 0.95, 0.82), core * core);
+    gl_FragColor = vec4(col * 1.25, shape * 0.95);
+  }`;
+function makeFlame(w, hgt, seed, hot) {
+  const g = new THREE.PlaneGeometry(w, hgt); g.translate(0, hgt * 0.42, 0);
+  const m = new THREE.ShaderMaterial({
+    vertexShader: flameVS, fragmentShader: flameFS, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide,
+    uniforms: { uTime: timeU, uWind: { value: 0 }, uSeed: { value: seed }, uHot: { value: hot } }
+  });
+  const f = new THREE.Mesh(g, m); f.renderOrder = 2; scene.add(f); return f;
+}
+const flames = [makeFlame(0.32, 0.56, 0, 0.6), makeFlame(0.19, 0.36, 7.3, 1.0)];
+const fireLight = new THREE.PointLight(0xff8a2a, 1.4, 3, 2); scene.add(fireLight);
+
+// Kıvılcımlar: yükselip sönen noktalar
+const EN = 70, ePos = new Float32Array(EN * 3), eCol = new Float32Array(EN * 3), eVel = [], eLife = new Float32Array(EN);
+for (let i = 0; i < EN; i++) { eVel.push(new V3()); eLife[i] = Math.random(); }
+const eGeo = new THREE.BufferGeometry();
+eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+eGeo.setAttribute('color', new THREE.BufferAttribute(eCol, 3));
+const embers = new THREE.Points(eGeo, new THREE.PointsMaterial({ size: 0.028, vertexColors: true, transparent: true,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+scene.add(embers);
+
+// =====================================================================
+//  Kamera kontrolü
+// =====================================================================
+const target = new V3(0, 0.62, 0);
+let theta = 0.6, phi = 1.3, radius = 3.3, goal = null;
+function placeCamera() {
+  camera.position.set(target.x + radius * Math.sin(phi) * Math.sin(theta), target.y + radius * Math.cos(phi), target.z + radius * Math.sin(phi) * Math.cos(theta));
+  camera.lookAt(target);
+}
+const pointers = new Map(), cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => { pointers.set(e.pointerId, e); cv.setPointerCapture(e.pointerId); goal = null; });
+cv.addEventListener('pointermove', e => {
+  const prev = pointers.get(e.pointerId); if (!prev) return;
+  if (pointers.size === 1) {
+    theta -= (e.clientX - prev.clientX) * 0.008;
+    phi = Math.min(1.5, Math.max(0.25, phi - (e.clientY - prev.clientY) * 0.006));
+  } else if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()]; const before = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    pointers.set(e.pointerId, e);
+    const [c, d] = [...pointers.values()]; const after = Math.hypot(c.clientX - d.clientX, c.clientY - d.clientY);
+    radius = Math.min(9, Math.max(1.5, radius * before / Math.max(after, 1)));
+  }
+  pointers.set(e.pointerId, e);
+});
+const up = e => pointers.delete(e.pointerId);
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); radius = Math.min(9, Math.max(1.5, radius * (1 + Math.sign(e.deltaY) * 0.08))); goal = null; }, { passive: false });
+
+// =====================================================================
+//  Durumlar ve düğmeler
+// =====================================================================
+let iso = false, walking = false, petT = 0;
+const $ = id => document.getElementById(id);
+$('bIso').onclick = () => { iso = !iso; $('bIso').classList.toggle('on', iso);
+  goal = iso ? { theta: Math.PI / 4, phi: 0.96, radius: 6.5, fov: 22 } : { theta: 0.6, phi: 1.3, radius: 3.3, fov: 38 }; };
+$('bWalk').onclick = () => { walking = !walking; $('bWalk').classList.toggle('on', walking); };
+$('bPet').onclick = () => { petT = 3; };
+$('bDie').onclick = () => { die.visible = !die.visible; $('bDie').classList.toggle('on', die.visible); };
+
+// =====================================================================
+//  Animasyon döngüsü
+// =====================================================================
+const clock = new THREE.Clock();
+const S = { walk: 0, pet: 0, gait: 0, path: 0, lookYaw: 0, lookPitch: 0, earTw: 0, nextTw: 2, blink: 0, nextBlink: 3, wind: 0 };
+const prevTip = new V3(), camRight = new V3(), tmpV = new V3();
+const PATH_R = 1.5, SPEED = 0.6, FREQ = 2.3, DUTY = 0.6;
+
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  timeU.value = t;
+
+  // Kamera geçişi
+  if (goal) {
+    theta = damp(theta, goal.theta, 3, dt); phi = damp(phi, goal.phi, 3, dt); radius = damp(radius, goal.radius, 3, dt);
+    camera.fov = damp(camera.fov, goal.fov, 3, dt); camera.updateProjectionMatrix();
+    if (Math.abs(goal.radius - radius) < 0.005) goal = null;
+  }
+
+  // Durum ağırlıkları: ani değil, yumuşak geçiş
+  if (petT > 0) petT -= dt;
+  S.pet = damp(S.pet, petT > 0 ? 1 : 0, 4, dt);
+  S.walk = damp(S.walk, walking && petT <= 0 ? 1 : 0, 2.2, dt);
+  const w = S.walk, pet = S.pet;
+
+  // Kök hareketi: daire üzerinde
+  const v = SPEED * w;
+  S.path += v / PATH_R * dt;
+  fox.position.set(Math.sin(S.path) * PATH_R, 0, Math.cos(S.path) * PATH_R);
+  fox.rotation.y = S.path + Math.PI / 2;
+  // Dururken merkeze bakan konumda değil, olduğu yerde kalır; kamera onu takip eder
+  target.x = damp(target.x, fox.position.x * 0.7, 2, dt);
+  target.z = damp(target.z, fox.position.z * 0.7, 2, dt);
+
+  // Yürüyüş fazı
+  S.gait += dt * FREQ * Math.max(w, 0.0001);
+  const p = S.gait;
+  const breathe = Math.sin(t * 2.1);
+
+  // Gövde: zıplama, yuvarlanma, nefes; severken hafif çökme
+  bodyG.position.y = -0.022 * Math.cos(p * Math.PI * 4) * w - 0.035 * pet + 0.004 * breathe * (1 - w);
+  bodyG.rotation.z = 0.035 * Math.sin(p * Math.PI * 2) * w;
+  bodyG.rotation.x = 0.018 * Math.sin(p * Math.PI * 4 + 0.6) * w;
+  body.mesh.scale.set(1 + 0.008 * breathe, 1 + 0.012 * breathe, 1);
+  bodyG.updateMatrix();
+
+  // Bacaklar: ayaklar basış sırasında yere sabit, salınımda kavisle ileri
+  const stride = (SPEED * DUTY / FREQ) * w, lift = 0.06 * w;
+  LEGS.forEach(L => {
+    const lp = ((p + L.phase) % 1 + 1) % 1;
+    let z, y = 0;
+    if (lp < DUTY) { const s = lp / DUTY; z = stride / 2 - stride * s; }
+    else { const s = (lp - DUTY) / (1 - DUTY); const e = s * s * (3 - 2 * s); z = -stride / 2 + stride * e; y = lift * Math.sin(Math.PI * s); }
+    footT.set(L.rest.x, L.rest.y + y, L.rest.z + z);
+    solveLeg(L, footT);
+  });
+
+  // Baş: boşta etrafına bakar, yürürken öne bakar ve gövde sallantısını dengeler
+  const idleYaw = 0.3 * Math.sin(t * 0.37) + 0.15 * Math.sin(t * 0.91 + 1.3);
+  const idlePitch = 0.06 * Math.sin(t * 0.53 + 0.4);
+  S.lookYaw = damp(S.lookYaw, idleYaw * (1 - w) * (1 - pet), 3, dt);
+  S.lookPitch = damp(S.lookPitch, idlePitch * (1 - w) - 0.16 * pet, 3, dt);
+  headG.rotation.y = S.lookYaw;
+  headG.rotation.x = S.lookPitch - bodyG.rotation.x + 0.035 * Math.sin(p * Math.PI * 4 + 1.2) * w;
+  headG.rotation.z = damp(headG.rotation.z, 0.32 * pet - bodyG.rotation.z * 0.8, 5, dt);
+  headG.position.y = 1.06 - bodyG.position.y * 0.5;
+
+  // Kulaklar: ara sıra seğirme, severken geriye yatma
+  if ((S.nextTw -= dt) < 0) { S.earTw = 0.28; S.nextTw = 2 + Math.random() * 4; }
+  S.earTw = Math.max(0, S.earTw - dt);
+  ears.forEach((ear, i) => {
+    const b = ear.userData.base;
+    const tw = i === 0 && S.earTw > 0 ? Math.sin(S.earTw * 45) * 0.22 : 0;
+    ear.rotation.x = b.x - 0.55 * pet + tw;
+    ear.rotation.z = b.z * (1 + 0.6 * pet);
+  });
+
+  // Göz kırpma ve mutlu gözler
+  if ((S.nextBlink -= dt) < 0) { S.blink = 0.13; S.nextBlink = 2.5 + Math.random() * 3; }
+  S.blink = Math.max(0, S.blink - dt);
+  const eyeY = Math.min(S.blink > 0 ? 0.1 : 1, 1 - 0.8 * pet);
+  eyes.forEach(e => e.scale.y = damp(e.scale.y, eyeY, 25, dt));
+
+  // Kuyruk
+  buildTail(t, { speed: 2.2 + 3 * w + 11 * pet, amp: 0.05 + 0.04 * w + 0.13 * pet }, w);
+
+  // Alev: kuyruk ucunda, kameraya dönük, harekete göre geriye yatar
+  fox.updateMatrixWorld();
+  tailTipW.copy(tailCurve.getPoint(0.92)).applyMatrix4(fox.matrixWorld);
+  const vel = tmpV.subVectors(tailTipW, prevTip).divideScalar(Math.max(dt, 1e-3));
+  prevTip.copy(tailTipW);
+  camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+  S.wind = damp(S.wind, Math.max(-0.6, Math.min(0.6, -vel.dot(camRight) * 0.45)), 6, dt);
+  flames.forEach((f, i) => {
+    f.position.copy(tailTipW).add(new V3(0, -0.02, 0));
+    f.quaternion.copy(camera.quaternion);
+    f.material.uniforms.uWind.value = S.wind * (i ? 0.8 : 1);
+  });
+  fireLight.position.copy(tailTipW).add(new V3(0, 0.12, 0));
+  fireLight.intensity = 1.3 + 0.25 * Math.sin(t * 12.7) + 0.15 * Math.sin(t * 5.3 + 2);
+
+  // Kıvılcımlar
+  for (let i = 0; i < EN; i++) {
+    eLife[i] += dt * (0.55 + (i % 7) * 0.08);
+    if (eLife[i] >= 1) {
+      eLife[i] = 0;
+      ePos[i * 3] = tailTipW.x + (Math.random() - 0.5) * 0.08;
+      ePos[i * 3 + 1] = tailTipW.y + Math.random() * 0.1;
+      ePos[i * 3 + 2] = tailTipW.z + (Math.random() - 0.5) * 0.08;
+      eVel[i].set((Math.random() - 0.5) * 0.25, 0.35 + Math.random() * 0.45, (Math.random() - 0.5) * 0.25).addScaledVector(vel, 0.25);
+    }
+    eVel[i].x += Math.sin(t * 3 + i) * dt * 0.3;
+    ePos[i * 3] += eVel[i].x * dt; ePos[i * 3 + 1] += eVel[i].y * dt; ePos[i * 3 + 2] += eVel[i].z * dt;
+    const f = (1 - eLife[i]) * (1 - eLife[i]);
+    eCol[i * 3] = 1.0 * f; eCol[i * 3 + 1] = (0.35 + 0.4 * (1 - eLife[i])) * f; eCol[i * 3 + 2] = 0.08 * f;
+  }
+  eGeo.attributes.position.needsUpdate = true; eGeo.attributes.color.needsUpdate = true;
+
+  placeCamera();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+animate();
+</script>
+</body>
+</html>

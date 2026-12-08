@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dfe1b491d7ad849987dbff0e1f9184, type: 3}
+  m_Name: Npc_ZarUstasi
+  m_EditorClassIdentifier: Assembly-CSharp::NpcData
+  npcName: "Zar Ustas\u0131"
+  title: "Huysuz ya\u015Fl\u0131 oymac\u0131"
+  role: 2
+  color: {r: 0.89, g: 0.86, b: 0.78, a: 1}
+  greetLines:
+  - "K\u0131rma \u015Funu bir daha. Kemik bedava de\u011Fil."
+  - "Seni \xF6ld\xFCremedim diye Peygamber beni duvara f\u0131rlatt\u0131. \u015Eimdi
+    sana oyuyorum."
+  - "D\xF6rt y\xFCzle kader mi yaz\u0131l\u0131r? Getir de adam edeyim."
+  - "Ellerim titrer sanma, El\xE7i. As\u0131l titreyen senin at\u0131\u015Flar\u0131n."
+  - "Her yeni y\xFCz biraz daha kemik, biraz daha zahmet demek."
+  - Peygamber hileli zar istedi, vermedim. Sana da vermem.
+  purchaseLines:
+  - "Al bakal\u0131m. D\xFCzg\xFCn at, eme\u011Fimi ziyan etme."
+  - "Kenar\u0131 keskin, dengesi tam. \u0130\u015Fini g\xF6r\xFCr."
+  - "Bir y\xFCz daha oyuldu. \u015Eimdi bahanen kalmad\u0131, El\xE7i."
+  poorLines:
+  - "K\u0131r\u0131nt\u0131s\u0131z b\u0131\xE7ak bile bilemem. Git, topla da gel."
+  - "Bu kadar K\u0131r\u0131nt\u0131ya ancak k\xF6\u015Fesini t\xF6rp\xFClerim."
+  - "Eksik \xF6deme getirme; Peygamber de \xF6yle yapard\u0131."

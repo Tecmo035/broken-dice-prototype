@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd945dd49a5094041bb1aaa7cf246a94, type: 3}
+  m_Name: Oda_07_DikenGecidi
+  m_EditorClassIdentifier: Assembly-CSharp::RoomLayoutData
+  layoutName: "Diken Ge\xE7idi"
+  suitableKinds: 03000000
+  rows:
+  - '     ####111####    '
+  - '     #.........#    '
+  - '   ###.........###  '
+  - '   #.............###'
+  - '   #......C........2'
+  - '   #...............2'
+  - '   ####...P........2'
+  - '      #..........###'
+  - '   ####.TTT..TTT.#  '
+  - '   #....TTT..TTT.#  '
+  - '   #.............#  '
+  - '   #..TTT....TT..###'
+  - '   #..TTT........T.#'
+  - '   #.....P....TT.T.#'
+  - '  ##.............###'
+  - '  #.TT...TTT..TT.#  '
+  - '  #.TT...TTT..TT.#  '
+  - '  #..............#  '
+  - '  ###..TTT..TTT..#  '
+  - '    #..TTT..TTT.##  '
+  - '    #...........#   '
+  - '   ##....P......##  '
+  - '   #.............#  '
+  - '   #......E......#  '
+  - '   #.............#  '
+  - '   ###############  '

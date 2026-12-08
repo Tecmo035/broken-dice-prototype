@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dfe1b491d7ad849987dbff0e1f9184, type: 3}
+  m_Name: Npc_Egitmen
+  m_EditorClassIdentifier: Assembly-CSharp::NpcData
+  npcName: "E\u011Fitmen"
+  title: "Emekli olmayan \u015F\xF6valye hayaleti"
+  role: 0
+  color: {r: 0.55, g: 0.74, b: 0.94, a: 1}
+  greetLines:
+  - "Yine mi \xF6ld\xFCn? Ben de \xF6ld\xFCm, bak ne kadar iyiyim."
+  - "Omuzlar\u0131n d\xFC\u015F\xFCk, El\xE7i. \xD6l\xFCler bile daha dik durur."
+  - "Zar\u0131n d\xF6nmeden sen d\xFC\u015F\xFCyorsan sorun zarda de\u011Fil."
+  - "Kader K\u0131r\u0131nt\u0131s\u0131 cepte paslan\u0131r; bile\u011Fe harca \u015Funu."
+  - "Emekli olabilirdim. Ama biri sana ayakta kalmay\u0131 \xF6\u011Fretmeli."
+  - "Yedi par\xE7a kolay toplanmaz; \xF6nce sen par\xE7alanma yeter."
+  purchaseLines:
+  - "\u0130\u015Fte b\xF6yle! \u015Eimdi en az\u0131ndan daha sert d\xFC\u015Fersin."
+  - "G\xF6rd\xFCn m\xFC? Kemiklerin bile te\u015Fekk\xFCr ediyor."
+  - "G\xFCzel yat\u0131r\u0131m, El\xE7i. Bakal\u0131m a\u015Fa\u011F\u0131da ne
+    kadar dayanacak."
+  poorLines:
+  - "K\u0131r\u0131nt\u0131n yetmiyor. Mahzen'de bedava da\u011F\u0131tm\u0131yorlar
+    tabii."
+  - "Cebin bo\u015F, ama hevesin tam. \xD6nce biraz K\u0131r\u0131nt\u0131 topla."
+  - "E\u011Fitim veresiye olmaz; hayalet de olsam hesap bilirim."

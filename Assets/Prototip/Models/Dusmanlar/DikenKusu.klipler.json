@@ -1,0 +1,41 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Idle",
+      "bas": 0,
+      "bit": 59,
+      "dongu": true
+    },
+    {
+      "ad": "Walk",
+      "bas": 61,
+      "bit": 90,
+      "dongu": true
+    },
+    {
+      "ad": "Attack_Windup",
+      "bas": 92,
+      "bit": 111,
+      "dongu": false
+    },
+    {
+      "ad": "Attack",
+      "bas": 113,
+      "bit": 124,
+      "dongu": false
+    },
+    {
+      "ad": "Hit",
+      "bas": 126,
+      "bit": 135,
+      "dongu": false
+    },
+    {
+      "ad": "Death",
+      "bas": 137,
+      "bit": 176,
+      "dongu": false
+    }
+  ]
+}

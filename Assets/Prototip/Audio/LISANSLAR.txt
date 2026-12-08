@@ -1,0 +1,30 @@
+BROKEN DICE - SES LİSANSLARI
+
+1) Imza/ klasörü (8 dosya)
+   Kaynak: ElevenLabs "Text to Sound Effects" (model eleven_text_to_sound_v2), proje sahibinin hesabıyla üretildi.
+   Dosyalar: SFX_ZarTikirti, SFX_ZarCatlama, SFX_Kritik, SFX_Kombo, SFX_KirintiToplama,
+             SFX_SiginagaDonus, SFX_BossGiris, AMB_Orman
+   Kullanım: Ticari kullanım koşulları proje sahibinin ElevenLabs plan şartlarına bağlıdır.
+   (Ücretsiz planda üretilen sesler için ElevenLabs'in güncel koşullarını yayın öncesi kontrol edin.)
+
+2) Sentezlenen sesler (kodla üretilir, çalışma zamanında bellekte)
+   Kaynak: Assets/Prototip/Scripts/Audio/SesSentezleyici.cs - projeye özgü, telif sorunu yok.
+   UI tıklama / hover, dash, düşman vuruşu, kapı, sandık, satın alma vb. ile
+   Mahzen ve Sığınak ambiyansı, oyuncu ölümü.
+
+3) Üçüncü taraf (CC0) paketler - Kenney.nl (https://kenney.nl, CC0 1.0 / kamu malı, atıf zorunlu değil)
+   Paketler: Impact Sounds (1.0), Interface Sounds, RPG Audio, UI Audio. (Digital Audio indirildi, şu an kullanılmıyor.)
+   Konum: Assets/Prototip/Resources/Ses/<SesId>/ - çalışma zamanında Resources üzerinden yüklenir.
+   Kullanılan sesler:
+     DusmanVurusu   : impactPunch_medium_000-002      (Impact Sounds)
+     DusmanOlumu    : impactPunch_heavy_000-002       (Impact Sounds)
+     DashWhoosh     : knifeSlice, knifeSlice2         (RPG Audio)
+     SandikAcilis   : creak1, creak2                  (RPG Audio)
+     KapiAcilis     : doorOpen_1, doorOpen_2          (RPG Audio)
+     SatinAlma      : handleCoins, handleCoins2       (RPG Audio)
+     UiTiklama      : click2-4                        (UI Audio)
+     UiHover        : rollover1-3                     (UI Audio)
+     PanelAcilis    : open_001, open_002              (Interface Sounds)
+     PanelKapanis   : close_001, close_002            (Interface Sounds)
+     LutufSecimi    : confirmation_002, confirmation_003 (Interface Sounds)
+   Kenney klasörü yoksa/boşsa ilgili ses kodla sentezlenen yedeğe düşer.

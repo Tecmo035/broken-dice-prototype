@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Silahlıktaki kalıcı eşyalar.</summary>
+/// <summary>Kalıcı eşya etki türleri (veriler ItemData'da).</summary>
 public enum ItemId
 {
     RustyDagger,
@@ -8,7 +8,8 @@ public enum ItemId
     SwiftGauntlet,
     SpareDiceBag,
     EmberStone,
-    LuckCharm
+    LuckCharm,
+    BoneRing
 }
 
 /// <summary>
@@ -53,7 +54,7 @@ public class ItemDefinition
 
 /// <summary>
 /// Eşya kataloğu. Prototip olduğu için liste kodda sabit; ScriptableObject yok.
-/// Eşyalar zindanda bulunmaz, lobideki Silahlık'ta kuşanılır ve kalıcıdır.
+/// Eşyalar zindanda bulunmaz, lobideki Tüccar'dan satın alınır ve kalıcıdır.
 /// </summary>
 public static class ItemCatalog
 {
@@ -93,7 +94,13 @@ public static class ItemCatalog
             ItemId.LuckCharm, "Şans Tılsımı",
             StatType.Intellect, 4,
             "En yüksek yüzün bir altı da kritik sayılır",
-            new Color(0.82f, 0.6f, 1f))
+            new Color(0.82f, 0.6f, 1f)),
+
+        new ItemDefinition(
+            ItemId.BoneRing, "Kemik Yüzük",
+            StatType.Agility, 4,
+            "Zar daha hızlı döner ve uçar.",
+            new Color(0.88f, 0.85f, 0.78f))
     };
 
     public static ItemDefinition Get(ItemId id)

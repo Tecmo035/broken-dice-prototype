@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e16596916da2c649b4afbcb3aae47e7, type: 3}
+  m_Name: kor_tasi
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: kor_tasi
+  displayName: "Kor Ta\u015F\u0131"
+  effectText: "Vurulan d\xFC\u015Fman 3 sn boyunca saniyede 10 yanar"
+  flavor: "Cebinde ta\u015F\u0131ma; \xF6nceki al\u0131c\u0131 h\xE2l\xE2 pantolonsuz
+    geziyor."
+  effect: 4
+  requiredStat: 2
+  requiredLevel: 3
+  price: 180
+  color: {r: 1, g: 0.58, b: 0.15, a: 1}

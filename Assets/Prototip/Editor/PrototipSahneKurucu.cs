@@ -1,9 +1,11 @@
 using System.IO;
+using TMPro;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
@@ -16,7 +18,7 @@ using UnityEngine.Rendering.Universal;
 /// Menüler her çalıştırmada "sil ve yeniden yap" mantığıyla çalışır;
 /// tekrar tekrar basılabilir, bayat referans kalmaz.
 /// </summary>
-public static class PrototipSahneKurucu
+public static partial class PrototipSahneKurucu
 {
     private const string Menu = "Zar Prototip/";
 
@@ -27,26 +29,12 @@ public static class PrototipSahneKurucu
     private const string SahneYolu = SahneKlasor + "/Prototip.unity";
 
     // Ölçüler (zemin üst yüzeyi her zaman y = 0).
-    private const float OdaBoyut = 24f;
-    private const float BossOdaBoyut = 30f;
-    private const float LobiBoyut = 20f;
     private const float DuvarYuksekligi = 3f;
     private const float DuvarKalinligi = 1f;
     private const float KapiGenisligi = 3f;
 
     // Lobi merkezde; odalar birbirinden 100 birim uzakta.
     private const float OdaAraligi = 100f;
-
-    private const string GeometriKokAdi = "SavasOdasi";
-
-    /// <summary>Elle tasarlanmış oda düzenleri.</summary>
-    private enum OdaTipi
-    {
-        Sutunlu,
-        Koridorlu,
-        Arena,
-        Boss
-    }
 
     // =====================================================================
     // 1 - Klasörler
@@ -68,6 +56,7 @@ public static class PrototipSahneKurucu
             KokKlasor + "/Scripts/UI",
             KokKlasor + "/Scripts/Items",
             KokKlasor + "/Scripts/VFX",
+            KokKlasor + "/Scripts/Audio",
             SahneKlasor,
             MateryalKlasor,
             PrefabKlasor,
@@ -96,30 +85,23 @@ public static class PrototipSahneKurucu
         AssetDatabase.CreateFolder(ebeveyn, Path.GetFileName(yol));
     }
 
-    // =====================================================================
-    // 2 - Sadece savaş odası geometrisi (hızlı göz kontrolü)
-    // =====================================================================
-
-    [MenuItem(Menu + "2 - Savaş Odasını Kur", false, 2)]
-    public static void SavasOdasiniKur()
+    /// <summary>
+    /// Denge ScriptableObject varlığını yükler; yoksa oluşturur.
+    /// Var olan dosyanın üzerine yazmaz, böylece Inspector'dan yapılan ayarlar korunur.
+    /// </summary>
+    private static GameBalance DengeAsset()
     {
-        KlasorleriOlustur();
-        Materyaller m = MateryalleriOlustur();
+        const string veriKlasoru = KokKlasor + "/Data";
+        const string yol = veriKlasoru + "/GameBalance.asset";
 
-        GameObject eski = GameObject.Find(GeometriKokAdi);
-        if (eski != null) Object.DestroyImmediate(eski);
+        GameBalance mevcut = AssetDatabase.LoadAssetAtPath<GameBalance>(yol);
+        if (mevcut != null) return mevcut;
 
-        GameObject kok = new GameObject(GeometriKokAdi);
-        GameObject oda = OdaGeometrisi(kok.transform, "Oda_Sutunlu", Vector3.zero, OdaTipi.Sutunlu, m);
-        YonluIsik(kok.transform);
-        IsiklariKur(kok.transform, Vector3.zero, 7f);
-        OrtamIsigiAyarla();
-
-        Selection.activeGameObject = oda;
-        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
-
-        Debug.Log("[Zar Prototip] Sütunlu oda geometrisi kuruldu (oyuncu/yönetici yok). " +
-                  "Oynanabilir kurulum için \"3 - Tam Prototipi Kur\" menüsünü kullan.");
+        KlasorGarantile(veriKlasoru);
+        GameBalance yeni = ScriptableObject.CreateInstance<GameBalance>();
+        AssetDatabase.CreateAsset(yeni, yol);
+        AssetDatabase.SaveAssets();
+        return yeni;
     }
 
     // =====================================================================
@@ -139,6 +121,10 @@ public static class PrototipSahneKurucu
 
         Materyaller m = MateryalleriOlustur();
         Prefablar p = PrefablariOlustur(m);
+        DusmanPrefablariniKur(m, p.mermi,
+            out p.iskeletGardiyan, out p.zincirliMahkum, out p.mantarKulu, out p.dikenKusu);
+        BossPrefablariniKur(m, p.mermi, p.iskeletGardiyan, p.mantarKulu,
+            out p.bossZarUstasi, out p.bossSahtePeygamber, out p.bossCurukCadi);
         OrtamIsigiAyarla();
 
         // --- Kökler ---
@@ -148,31 +134,38 @@ public static class PrototipSahneKurucu
         GameObject etkilesimKok = new GameObject("Etkilesimler");
         GameObject odaKok = new GameObject("Odalar");
         GameObject yoneticiler = new GameObject("Yoneticiler");
+        GameObject vfxKok = new GameObject("VfxHavuzu");
+        // DontDestroyOnLoad için kök nesne olarak kurulur; Imza klipleri ve mikser bağlanır
+        AudioManager sesYoneticisi = SesKurucu.AudioManagerKur();
 
-        // --- Lobi ---
-        Vector3 lobiMerkez = Vector3.zero;
-        GameObject lobiGeometri = new GameObject("Lobi");
-        lobiGeometri.transform.SetParent(ortamKok.transform, false);
-        lobiGeometri.transform.localPosition = lobiMerkez;
-        ZeminVeDuvarlar(lobiGeometri.transform, m, LobiBoyut, false);
+        // --- Yöneticiler ---
+        Fx fx = yoneticiler.AddComponent<Fx>();
+        VfxHavuzu vfxHavuzu = vfxKok.AddComponent<VfxHavuzu>();
+        PrototipHud hud = yoneticiler.AddComponent<PrototipHud>();
+        ZarTepsisi zarTepsisi = yoneticiler.AddComponent<ZarTepsisi>();
+        PlayerProgress ilerleme = yoneticiler.AddComponent<PlayerProgress>();
+        PlayerLoadout donanim = yoneticiler.AddComponent<PlayerLoadout>();
+        RunState kosuDurumu = yoneticiler.AddComponent<RunState>();
+        CombatModifiers carpanlar = yoneticiler.AddComponent<CombatModifiers>();
+        ChestPanel sandikPaneli = yoneticiler.AddComponent<ChestPanel>();
+        DungeonSelectPanel secimPaneli = yoneticiler.AddComponent<DungeonSelectPanel>();
+        DiceManager zarHavuzu = yoneticiler.AddComponent<DiceManager>();
+        DungeonManager zindan = yoneticiler.AddComponent<DungeonManager>();
+        BossIntroCard bossGirisKarti = yoneticiler.AddComponent<BossIntroCard>();
+        EscapeSequence kacisAkisi = yoneticiler.AddComponent<EscapeSequence>();
+        yoneticiler.AddComponent<DebugKeys>();
+        DeathScreen olumEkrani = yoneticiler.AddComponent<DeathScreen>();
+        DemoEndScreen demoSonu = yoneticiler.AddComponent<DemoEndScreen>();
+        DuraklatmaMenusu duraklatma = yoneticiler.AddComponent<DuraklatmaMenusu>();
+        HileMenusu hileMenusu = yoneticiler.AddComponent<HileMenusu>();
 
-        IsiklariKur(isikKok.transform, lobiMerkez, 6f);
-        Transform lobiDogma = Nokta("LobiDogma", yoneticiler.transform, lobiMerkez + new Vector3(0f, 0.1f, 0f));
+        // --- Son Sığınak (lobi, sunak, 5 NPC, Zindan Kapısı, NpcPanel) ---
+        // Sığınak kendi ışık bütçesini (en fazla 8 nokta ışık) SiginagiKur içinde kurar.
+        SiginagiKur(m, ortamKok.transform, isikKok.transform, etkilesimKok.transform, yoneticiler.transform, zindan,
+            out Transform lobiDogma, out FragmentAltar sunak, out Bounds siginakSinir);
 
-        // --- Normal odalar ---
-        OdaTipi[] tipler = { OdaTipi.Sutunlu, OdaTipi.Koridorlu, OdaTipi.Arena };
-        Object[] odalar = new Object[tipler.Length];
-
-        for (int i = 0; i < tipler.Length; i++)
-        {
-            Vector3 merkez = new Vector3(OdaAraligi * (i + 1), 0f, 0f);
-            odalar[i] = OdaKur(tipler[i], merkez, m, p,
-                ortamKok.transform, kapiKok.transform, isikKok.transform, odaKok.transform);
-        }
-
-        // --- Boss odası (her koşunun sonu) ---
-        Vector3 bossMerkez = new Vector3(OdaAraligi * (tipler.Length + 1), 0f, 0f);
-        DungeonRoom bossOda = OdaKur(OdaTipi.Boss, bossMerkez, m, p,
+        // --- Zindan odaları (ızgara düzenlerinden) ---
+        Object[] odalar = ZindanOdalariniKur(m, p,
             ortamKok.transform, kapiKok.transform, isikKok.transform, odaKok.transform);
 
         // --- Tek NavMeshSurface, sadece ortam geometrisini toplar ---
@@ -189,39 +182,19 @@ public static class PrototipSahneKurucu
         YonluIsik(isikKok.transform);
         SonIslemKur(isikKok.transform);
 
-        // --- Oyuncu ---
-        Vector3 oyuncuKonum = lobiMerkez + new Vector3(0f, 0.1f, 0f);
+        // --- Oyuncu (Elçi FBX + Materyal + AvatarMask + AnimatorController + Köprü) ---
+        ElciModelKurucu.ElciVarliklariniHazirla();
+        Vector3 oyuncuKonum = lobiDogma.position;
         GameObject oyuncu = OyuncuKur(m, oyuncuKonum,
             out PlayerController kontrol, out PlayerHealth can, out PlayerInteractor etkilesim,
-            out Transform gogus, out Renderer[] oyuncuGorseller);
+            out Transform gogus, out Transform elRZar, out Renderer[] oyuncuGorseller,
+            out Animator elciAnimator, out ElciAnimasyonKoprusu elciKopru, out Transform oyuncuModelKok);
 
         // --- Kamera ---
-        KameraKur(oyuncuKonum, out IsometricCamera isoKamera);
+        KameraKur(oyuncuKonum, out IsometricCamera isoKamera, out OnuKapatanSaydamlastirma onuKapatan);
 
         // --- Menzil göstergesi (zar sayısı kaç olursa olsun tek çizgi) ---
         AimIndicator gosterge = MenzilGostergesiKur(m);
-
-        // --- Yöneticiler ---
-        Fx fx = yoneticiler.AddComponent<Fx>();
-        PrototipHud hud = yoneticiler.AddComponent<PrototipHud>();
-        PlayerProgress ilerleme = yoneticiler.AddComponent<PlayerProgress>();
-        PlayerLoadout donanim = yoneticiler.AddComponent<PlayerLoadout>();
-        RunState kosuDurumu = yoneticiler.AddComponent<RunState>();
-        CombatModifiers carpanlar = yoneticiler.AddComponent<CombatModifiers>();
-        ChestPanel sandikPaneli = yoneticiler.AddComponent<ChestPanel>();
-        ArmoryPanel silahlikPaneli = yoneticiler.AddComponent<ArmoryPanel>();
-        DiceManager zarHavuzu = yoneticiler.AddComponent<DiceManager>();
-        DungeonManager zindan = yoneticiler.AddComponent<DungeonManager>();
-        yoneticiler.AddComponent<DebugKeys>();
-
-        // --- Lobi etkileşimleri ---
-        DungeonEntrance giris = ZindanGirisiKur(etkilesimKok.transform, lobiMerkez + new Vector3(0f, 0f, 7f), m);
-        Armory silahlik = SilahlikKur(etkilesimKok.transform, lobiMerkez + new Vector3(-8f, 0f, 2f), m);
-
-        SunakKur(etkilesimKok.transform, lobiMerkez + new Vector3(-6.5f, 0f, -6.5f), StatType.Strength, m.kristalGuc, m);
-        SunakKur(etkilesimKok.transform, lobiMerkez + new Vector3(-2.2f, 0f, -8f), StatType.Agility, m.kristalCeviklik, m);
-        SunakKur(etkilesimKok.transform, lobiMerkez + new Vector3(2.2f, 0f, -8f), StatType.Intellect, m.kristalZeka, m);
-        SunakKur(etkilesimKok.transform, lobiMerkez + new Vector3(6.5f, 0f, -6.5f), StatType.Endurance, m.kristalDayaniklilik, m);
 
         // --- Bütün referansları bağla ---
         new Baglayici(kontrol)
@@ -231,11 +204,28 @@ public static class PrototipSahneKurucu
             .Uygula();
 
         new Baglayici(can)
+            .Nesne("diceManager", zarHavuzu)
             .Nesne("playerController", kontrol)
             .Dizi("bodyRenderers", oyuncuGorseller)
             .Uygula();
 
+        new Baglayici(elciKopru)
+            .Nesne("animator", elciAnimator)
+            .Nesne("modelKok", oyuncuModelKok)
+            .Nesne("playerController", kontrol)
+            .Nesne("playerHealth", can)
+            .Nesne("playerInteractor", etkilesim)
+            .Nesne("diceManager", zarHavuzu)
+            .Nesne("dungeonManager", zindan)
+            .Uygula();
+
         new Baglayici(isoKamera)
+            .Nesne("target", oyuncu.transform)
+            .Sinir("roomBounds", siginakSinir)
+            .Uygula();
+
+        new Baglayici(onuKapatan)
+            .Nesne("isoCamera", isoKamera)
             .Nesne("target", oyuncu.transform)
             .Uygula();
 
@@ -248,12 +238,16 @@ public static class PrototipSahneKurucu
             .Nesne("blastBurstPrefab", p.patlamaEfekti)
             .Nesne("bossDeathPrefab", p.bossOlum)
             .Nesne("chestAppearPrefab", p.sandikBelirme)
+            .Nesne("shardDropPrefab", p.kirintiParca)
             .Nesne("targetCamera", isoKamera)
+            .Nesne("playerTransform", oyuncu.transform)
             .Uygula();
 
         new Baglayici(zarHavuzu)
             .Nesne("dicePrefab", p.zar)
             .Nesne("player", kontrol)
+            .Nesne("chestPoint", gogus)
+            .Nesne("throwOrigin", elRZar)
             .Uygula();
 
         new Baglayici(gosterge)
@@ -261,40 +255,148 @@ public static class PrototipSahneKurucu
             .Nesne("diceManager", zarHavuzu)
             .Uygula();
 
+        new Baglayici(zarTepsisi)
+            .Nesne("diceManager", zarHavuzu)
+            .Uygula();
+
         new Baglayici(hud)
             .Nesne("playerHealth", can)
             .Nesne("diceManager", zarHavuzu)
+            .Nesne("zarTepsisi", zarTepsisi)
             .Nesne("dungeon", zindan)
             .Nesne("interactor", etkilesim)
             .Nesne("runState", kosuDurumu)
             .Nesne("loadout", donanim)
+            .Nesne("isoCamera", isoKamera)
+            .Uygula();
+
+        new Baglayici(vfxHavuzu)
+            .Nesne("havuzKoku", vfxKok.transform)
+            .Nesne("isoKamera", isoKamera)
+            .Nesne("dungeonManager", zindan)
+            .Nesne("fxYoneticisi", fx)
+            .Nesne("hud", hud)
             .Uygula();
 
         new Baglayici(zindan)
             .Dizi("rooms", odalar)
-            .Nesne("bossRoom", bossOda)
+            .Dizi("realms", VeriKurucu.Diyarlar())
             .Nesne("lobbySpawn", lobiDogma)
+            .Sinir("lobbyBounds", siginakSinir)
             .Nesne("player", kontrol)
             .Nesne("playerHealth", can)
             .Nesne("diceManager", zarHavuzu)
             .Nesne("runState", kosuDurumu)
+            .Nesne("altar", sunak)
+            .Nesne("isoCamera", isoKamera)
+            .Nesne("onuKapatan", onuKapatan)
             .Uygula();
 
-        new Baglayici(giris)
+        new Baglayici(bossGirisKarti)
+            .Nesne("isoCamera", isoKamera)
+            .Uygula();
+
+        new Baglayici(sandikPaneli)
+            .Sayi("cardWidth", 460f)
+            .Sayi("cardHeight", 550f)
+            .Sayi("cardGap", 32f)
+            .Sayi("cardBorderThickness", 4f)
+            .Sayi("slotButtonWidth", 370f)
+            .Sayi("slotButtonHeight", 168f)
+            .Sayi("slotButtonGap", 18f)
+            .Uygula();
+
+        new Baglayici(secimPaneli)
             .Nesne("dungeon", zindan)
+            .Sayi("windowHeight", 940f)
+            .Sayi("columnWidth", 768f)
+            .Sayi("columnGap", 36f)
+            .Sayi("cellWidth", 236f)
+            .Sayi("cellHeight", 114f)
+            .Sayi("cellGap", 14f)
+            .Sayi("lockedRealmAlpha", 0.72f)
             .Uygula();
 
-        new Baglayici(silahlik)
-            .Nesne("panel", silahlikPaneli)
+        new Baglayici(kacisAkisi)
+            .Nesne("dungeon", zindan)
+            .Nesne("player", kontrol)
+            .Nesne("diceManager", zarHavuzu)
+            .Uygula();
+
+        new Baglayici(ilerleme)
+            .Nesne("balance", DengeAsset())
+            .Uygula();
+
+        new Baglayici(donanim)
+            .Nesne("database", VeriKurucu.EsyaVeritabani())
+            .Uygula();
+
+        new Baglayici(kosuDurumu)
+            .Nesne("database", VeriKurucu.LutufVeritabani())
+            .Uygula();
+
+        new Baglayici(olumEkrani)
+            .Nesne("dungeon", zindan)
+            .Nesne("runState", kosuDurumu)
+            .Nesne("progress", ilerleme)
+            .Uygula();
+
+        new Baglayici(demoSonu)
+            .Nesne("progress", ilerleme)
+            .Uygula();
+
+        new Baglayici(duraklatma)
+            .Nesne("zindan", zindan)
+            .Uygula();
+
+        new Baglayici(hileMenusu)
+            .Nesne("dungeon", zindan)
+            .Nesne("player", kontrol)
+            .Nesne("playerHealth", can)
+            .Nesne("diceManager", zarHavuzu)
+            .Nesne("runState", kosuDurumu)
+            .Nesne("progress", ilerleme)
+            .Nesne("loadout", donanim)
+            .Nesne("combatModifiers", carpanlar)
+            .Nesne("isoCamera", isoKamera)
+            .Dizi("enemyPrefabs", new Object[]
+            {
+                p.iskeletGardiyan,
+                p.zincirliMahkum,
+                p.mantarKulu,
+                p.dikenKusu,
+                p.bossZarUstasi,
+                p.bossSahtePeygamber,
+                p.bossCurukCadi
+            })
             .Uygula();
 
         isoKamera.ApplySettings();
 
         // Bu bileşenlerin varsayılanları spesifikasyondakiyle aynı; ek ayar gerekmiyor.
         EditorUtility.SetDirty(ilerleme);
+        EditorUtility.SetDirty(zarTepsisi);
+        EditorUtility.SetDirty(donanim);
         EditorUtility.SetDirty(carpanlar);
         EditorUtility.SetDirty(sandikPaneli);
-        EditorUtility.SetDirty(silahlikPaneli);
+        EditorUtility.SetDirty(secimPaneli);
+        EditorUtility.SetDirty(bossGirisKarti);
+        EditorUtility.SetDirty(kacisAkisi);
+        EditorUtility.SetDirty(olumEkrani);
+        EditorUtility.SetDirty(demoSonu);
+        EditorUtility.SetDirty(duraklatma);
+        EditorUtility.SetDirty(hileMenusu);
+        EditorUtility.SetDirty(vfxHavuzu);
+        if (elciKopru != null) EditorUtility.SetDirty(elciKopru);
+        if (onuKapatan != null) EditorUtility.SetDirty(onuKapatan);
+        if (sesYoneticisi != null) EditorUtility.SetDirty(sesYoneticisi);
+        if (sunak != null) EditorUtility.SetDirty(sunak);
+
+        // --- Toon malzemeler, yeralti atmosferi ve diyar volume'lari ---
+        GorselKurucu.SahneyeKur(false);
+
+        // --- Kostüm sistemi (FBX importer, materyaller, KostumUygulayici, KostumPaneli, Fısıltı Ruhu) ---
+        KostumKurucu.KostumleriKur(false);
 
         // --- Sahneyi kaydet ---
         KlasorGarantile(SahneKlasor);
@@ -307,7 +409,7 @@ public static class PrototipSahneKurucu
 
         Selection.activeGameObject = oyuncu;
         Debug.Log("[Zar Prototip] Tam prototip kuruldu ve kaydedildi: " + SahneYolu +
-                  " — Lobide başlıyorsun. Silahlık'ta eşya seç, sonra zindan girişine git.");
+                  " — Son Sığınak'ta başlıyorsun. NPC'lerle konuş, sonra kuzeydeki zindan kapısına git.");
     }
 
     // =====================================================================
@@ -325,8 +427,9 @@ public static class PrototipSahneKurucu
             return;
         }
 
-        // Yalnızca prototip sahnesi derlemeye girsin; şablon SampleScene çıksın.
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true) };
+        // Yalnızca oyun sahneleri derlemeye girsin; şablon SampleScene çıksın.
+        // Ana menü varsa ilk sahne odur (oyun hep menüden açılır, oradan Sığınak'a geçer)
+        AnaMenuKurucu.DerlemeSahneleriniAyarla();
 
         PlayerSettings.productName = "Zar Prototip";
         PlayerSettings.defaultScreenWidth = 1600;
@@ -348,268 +451,6 @@ public static class PrototipSahneKurucu
     }
 
     // =====================================================================
-    // Oda kurulumu
-    // =====================================================================
-
-    private static DungeonRoom OdaKur(OdaTipi tip, Vector3 merkez, Materyaller m, Prefablar p,
-        Transform ortamKok, Transform kapiKok, Transform isikKok, Transform odaKok)
-    {
-        bool boss = tip == OdaTipi.Boss;
-        float boyut = boss ? BossOdaBoyut : OdaBoyut;
-
-        OdaGeometrisi(ortamKok, "Oda_" + tip, merkez, tip, m);
-        IsiklariKur(isikKok, merkez, boss ? 10f : 7f);
-
-        RoomDoor kapi = KapiKur(kapiKok, merkez, m, tip, boyut);
-
-        GameObject kokGo = new GameObject("Oda_" + tip);
-        kokGo.transform.SetParent(odaKok, false);
-        kokGo.transform.localPosition = merkez;
-
-        float yari = boyut * 0.5f;
-        Transform giris = Nokta("OyuncuGiris", kokGo.transform, new Vector3(0f, 0.1f, -(yari - 3f)));
-        Transform sandik = Nokta("SandikNoktasi", kokGo.transform, SandikKonumu(tip));
-
-        Vector3[] dogmaKonumlari = DogmaKonumlari(tip);
-        Object[] dogmalar = new Object[dogmaKonumlari.Length];
-        for (int i = 0; i < dogmaKonumlari.Length; i++)
-        {
-            dogmalar[i] = Nokta("DusmanDogma" + (i + 1), kokGo.transform, dogmaKonumlari[i]);
-        }
-
-        DungeonRoom oda = kokGo.AddComponent<DungeonRoom>();
-
-        HavuzAyari(tip, out float kovalayanAgirlik, out int enAz, out int enCok);
-
-        new Baglayici(oda)
-            .Metin("roomName", OdaAdi(tip))
-            .Dogru("bossRoom", boss)
-            .Nesne("playerEntry", giris)
-            .Dizi("enemySpawns", dogmalar)
-            .Nesne("chestSpawn", sandik)
-            .Nesne("chaserPrefab", p.kovalayan)
-            .Nesne("shooterPrefab", p.mermiAtan)
-            .Nesne("bossPrefab", boss ? p.boss : null)
-            .Sayi("chaserWeight", kovalayanAgirlik)
-            .TamSayi("minEnemies", enAz)
-            .TamSayi("maxEnemies", enCok)
-            .Nesne("chestPrefab", p.sandik)
-            .Nesne("door", kapi)
-            .Uygula();
-
-        return oda;
-    }
-
-    private static string OdaAdi(OdaTipi tip)
-    {
-        switch (tip)
-        {
-            case OdaTipi.Sutunlu: return "Sütunlu Oda";
-            case OdaTipi.Koridorlu: return "Koridorlu Oda";
-            case OdaTipi.Arena: return "Arena";
-            default: return "Zindan Bekçisi";
-        }
-    }
-
-    /// <summary>Oda havuzu: hangi düşman ağırlıklı ve kaç tane.</summary>
-    private static void HavuzAyari(OdaTipi tip, out float kovalayanAgirlik, out int enAz, out int enCok)
-    {
-        switch (tip)
-        {
-            case OdaTipi.Sutunlu:
-                kovalayanAgirlik = 0.8f;    // ağırlıklı Kovalayan
-                enAz = 3;
-                enCok = 4;
-                break;
-
-            case OdaTipi.Koridorlu:
-                kovalayanAgirlik = 0.25f;   // ağırlıklı Mermi atan
-                enAz = 3;
-                enCok = 4;
-                break;
-
-            case OdaTipi.Arena:
-                kovalayanAgirlik = 0.5f;    // karışık, daha kalabalık
-                enAz = 4;
-                enCok = 6;
-                break;
-
-            default:
-                kovalayanAgirlik = 0f;      // boss odasında havuz kullanılmaz
-                enAz = 1;
-                enCok = 1;
-                break;
-        }
-    }
-
-    private static Vector3 SandikKonumu(OdaTipi tip)
-    {
-        // Sandığın taban pedi yerde dursun diye y neredeyse sıfır.
-        switch (tip)
-        {
-            case OdaTipi.Sutunlu: return new Vector3(0f, 0.02f, 0f);
-            case OdaTipi.Koridorlu: return new Vector3(0f, 0.02f, -2f);
-            case OdaTipi.Arena: return new Vector3(-6f, 0.02f, 0f);
-            default: return new Vector3(0f, 0.02f, -2f);
-        }
-    }
-
-    private static Vector3[] DogmaKonumlari(OdaTipi tip)
-    {
-        switch (tip)
-        {
-            case OdaTipi.Sutunlu:
-                return new[]
-                {
-                    new Vector3(-8f, 0f, 8f), new Vector3(8f, 0f, 8f),
-                    new Vector3(-8f, 0f, 1f), new Vector3(8f, 0f, 1f),
-                    new Vector3(0f, 0f, 9f), new Vector3(0f, 0f, 3f)
-                };
-
-            case OdaTipi.Koridorlu:
-                // Üç şeridin her birine düşman düşsün.
-                return new[]
-                {
-                    new Vector3(-8f, 0f, 0f), new Vector3(-8f, 0f, 4f),
-                    new Vector3(0f, 0f, 3f), new Vector3(0f, 0f, 9f),
-                    new Vector3(8f, 0f, 0f), new Vector3(8f, 0f, 4f)
-                };
-
-            case OdaTipi.Arena:
-                return new[]
-                {
-                    new Vector3(-9f, 0f, -5f), new Vector3(9f, 0f, -5f),
-                    new Vector3(-9f, 0f, 5f), new Vector3(9f, 0f, 5f),
-                    new Vector3(-9f, 0f, 0f), new Vector3(9f, 0f, 0f),
-                    new Vector3(0f, 0f, 9f)
-                };
-
-            default:
-                // Boss odasında ilk nokta boss'un doğma yeri.
-                return new[] { new Vector3(0f, 0f, 7f) };
-        }
-    }
-
-    private static GameObject OdaGeometrisi(Transform ebeveyn, string ad, Vector3 merkez, OdaTipi tip, Materyaller m)
-    {
-        GameObject kok = new GameObject(ad);
-        kok.transform.SetParent(ebeveyn, false);
-        kok.transform.localPosition = merkez;
-
-        float boyut = tip == OdaTipi.Boss ? BossOdaBoyut : OdaBoyut;
-        ZeminVeDuvarlar(kok.transform, m, boyut, true);
-
-        switch (tip)
-        {
-            case OdaTipi.Sutunlu:
-                // Dört sütun: hem siper hem zar atışını zorlaştıran engel.
-                Kutu("Sutun1", kok.transform, new Vector3(-5f, 1.5f, -5f), new Vector3(2f, DuvarYuksekligi, 2f), m.sutun);
-                Kutu("Sutun2", kok.transform, new Vector3(5f, 1.5f, -5f), new Vector3(2f, DuvarYuksekligi, 2f), m.sutun);
-                Kutu("Sutun3", kok.transform, new Vector3(-5f, 1.5f, 5f), new Vector3(2f, DuvarYuksekligi, 2f), m.sutun);
-                Kutu("Sutun4", kok.transform, new Vector3(5f, 1.5f, 5f), new Vector3(2f, DuvarYuksekligi, 2f), m.sutun);
-                break;
-
-            case OdaTipi.Koridorlu:
-                // Uzun duvarlar odayı üç şeride böler; iki uçtan birbirine bağlı.
-                Kutu("Koridor1", kok.transform, new Vector3(-4.5f, 1.5f, -2f), new Vector3(1f, DuvarYuksekligi, 14f), m.duvar);
-                Kutu("Koridor2", kok.transform, new Vector3(4.5f, 1.5f, -2f), new Vector3(1f, DuvarYuksekligi, 14f), m.duvar);
-                break;
-
-            case OdaTipi.Arena:
-                // Arena: ortada tek blok, geniş açık alan.
-                Kutu("MerkezBlok", kok.transform, new Vector3(0f, 1.5f, 0f), new Vector3(4f, DuvarYuksekligi, 4f), m.sutun);
-                break;
-
-            default:
-                // Boss odası: geniş açık alan, köşelerde birkaç siper.
-                Kutu("Siper1", kok.transform, new Vector3(-10f, 1.5f, -10f), new Vector3(3f, DuvarYuksekligi, 3f), m.sutun);
-                Kutu("Siper2", kok.transform, new Vector3(10f, 1.5f, -10f), new Vector3(3f, DuvarYuksekligi, 3f), m.sutun);
-                Kutu("Siper3", kok.transform, new Vector3(-10f, 1.5f, 10f), new Vector3(3f, DuvarYuksekligi, 3f), m.sutun);
-                Kutu("Siper4", kok.transform, new Vector3(10f, 1.5f, 10f), new Vector3(3f, DuvarYuksekligi, 3f), m.sutun);
-                break;
-        }
-
-        return kok;
-    }
-
-    private static void ZeminVeDuvarlar(Transform kok, Materyaller m, float boyut, bool kapiBoslugu)
-    {
-        float yari = boyut * 0.5f;
-        float duvarOfset = yari + DuvarKalinligi * 0.5f;
-        float uzunluk = boyut + DuvarKalinligi * 2f;
-        float duvarY = DuvarYuksekligi * 0.5f;
-
-        // Zemin: üst yüzeyi tam y = 0 olacak şekilde aşağı kaydırılmış 1 birim kalınlık.
-        Kutu("Zemin", kok, new Vector3(0f, -0.5f, 0f), new Vector3(boyut, 1f, boyut), m.zemin);
-
-        Kutu("DuvarGuney", kok, new Vector3(0f, duvarY, -duvarOfset),
-            new Vector3(uzunluk, DuvarYuksekligi, DuvarKalinligi), m.duvar);
-        Kutu("DuvarBati", kok, new Vector3(-duvarOfset, duvarY, 0f),
-            new Vector3(DuvarKalinligi, DuvarYuksekligi, uzunluk), m.duvar);
-        Kutu("DuvarDogu", kok, new Vector3(duvarOfset, duvarY, 0f),
-            new Vector3(DuvarKalinligi, DuvarYuksekligi, uzunluk), m.duvar);
-
-        if (!kapiBoslugu)
-        {
-            Kutu("DuvarKuzey", kok, new Vector3(0f, duvarY, duvarOfset),
-                new Vector3(uzunluk, DuvarYuksekligi, DuvarKalinligi), m.duvar);
-            return;
-        }
-
-        // Kuzey duvarı ortada 3 birimlik kapı boşluğu bırakacak şekilde iki parça.
-        float parca = (uzunluk - KapiGenisligi) * 0.5f;
-        float parcaMerkez = (KapiGenisligi + parca) * 0.5f;
-
-        Kutu("DuvarKuzeySol", kok, new Vector3(-parcaMerkez, duvarY, duvarOfset),
-            new Vector3(parca, DuvarYuksekligi, DuvarKalinligi), m.duvar);
-        Kutu("DuvarKuzeySag", kok, new Vector3(parcaMerkez, duvarY, duvarOfset),
-            new Vector3(parca, DuvarYuksekligi, DuvarKalinligi), m.duvar);
-
-        // Kapı eşiği zemini: oyuncu boşluktan geçerken aşağı düşmesin.
-        Kutu("KapiEsigi", kok, new Vector3(0f, -0.5f, duvarOfset + 1f),
-            new Vector3(KapiGenisligi, 1f, 4f), m.zemin);
-    }
-
-    /// <summary>
-    /// Çıkış kapısı: boşluğu dolduran blok + durum rengini gösteren çerçeve +
-    /// geçiş eşiği noktası. Ayrı kökte olduğu için NavMesh pişirmesine girmez.
-    /// </summary>
-    private static RoomDoor KapiKur(Transform ebeveyn, Vector3 merkez, Materyaller m, OdaTipi tip, float boyut)
-    {
-        float duvarOfset = boyut * 0.5f + DuvarKalinligi * 0.5f;
-
-        GameObject kok = new GameObject("Kapi_" + tip);
-        kok.transform.SetParent(ebeveyn, false);
-        kok.transform.localPosition = merkez;
-
-        GameObject blok = Kutu("Blok", kok.transform, new Vector3(0f, DuvarYuksekligi * 0.5f, duvarOfset),
-            new Vector3(KapiGenisligi, DuvarYuksekligi, DuvarKalinligi), m.kapiBlok);
-
-        GameObject sol = Kutu("CerceveSol", kok.transform, new Vector3(-2.2f, 1.7f, duvarOfset),
-            new Vector3(1.4f, 3.4f, 1.2f), m.kapiCerceve, false);
-        GameObject sag = Kutu("CerceveSag", kok.transform, new Vector3(2.2f, 1.7f, duvarOfset),
-            new Vector3(1.4f, 3.4f, 1.2f), m.kapiCerceve, false);
-        GameObject kiris = Kutu("CerceveKiris", kok.transform, new Vector3(0f, 3.6f, duvarOfset),
-            new Vector3(5.8f, 0.5f, 1.2f), m.kapiCerceve, false);
-
-        Transform esik = Nokta("EsikNoktasi", kok.transform, new Vector3(0f, 0f, duvarOfset + 1f));
-
-        RoomDoor kapi = kok.AddComponent<RoomDoor>();
-        new Baglayici(kapi)
-            .Nesne("blocker", blok)
-            .Dizi("frameRenderers", new Object[]
-            {
-                sol.GetComponent<MeshRenderer>(),
-                sag.GetComponent<MeshRenderer>(),
-                kiris.GetComponent<MeshRenderer>()
-            })
-            .Nesne("passPoint", esik)
-            .Uygula();
-
-        return kapi;
-    }
-
-    // =====================================================================
     // Lobi etkileşimleri
     // =====================================================================
 
@@ -619,13 +460,21 @@ public static class PrototipSahneKurucu
         kok.transform.SetParent(ebeveyn, false);
         kok.transform.localPosition = konum;
 
-        Kutu("Taban", kok.transform, new Vector3(0f, 0.15f, 0f), new Vector3(5f, 0.3f, 2.2f), m.sunak, false);
-        Kutu("SutunSol", kok.transform, new Vector3(-1.9f, 1.9f, 0f), new Vector3(0.8f, 3.8f, 0.8f), m.sunak);
-        Kutu("SutunSag", kok.transform, new Vector3(1.9f, 1.9f, 0f), new Vector3(0.8f, 3.8f, 0.8f), m.sunak);
-        Kutu("Kiris", kok.transform, new Vector3(0f, 3.9f, 0f), new Vector3(4.6f, 0.6f, 0.9f), m.sunak);
+        // Kök çarpıştırıcısı: görsel mesh'ler tek "Model" çocuğu altında ve collider'sızdır.
+        BoxCollider carpisma = kok.AddComponent<BoxCollider>();
+        carpisma.center = new Vector3(0f, 2f, 0f);
+        carpisma.size = new Vector3(4.8f, 4.2f, 1.4f);
+
+        GameObject model = new GameObject("Model");
+        model.transform.SetParent(kok.transform, false);
+
+        Kutu("Taban", model.transform, new Vector3(0f, 0.15f, 0f), new Vector3(5f, 0.3f, 2.2f), m.sunak, false);
+        Kutu("SutunSol", model.transform, new Vector3(-1.9f, 1.9f, 0f), new Vector3(0.8f, 3.8f, 0.8f), m.sunak, false);
+        Kutu("SutunSag", model.transform, new Vector3(1.9f, 1.9f, 0f), new Vector3(0.8f, 3.8f, 0.8f), m.sunak, false);
+        Kutu("Kiris", model.transform, new Vector3(0f, 3.9f, 0f), new Vector3(4.6f, 0.6f, 0.9f), m.sunak, false);
 
         // Parlayan geçit yüzeyi: lobinin en dikkat çeken şeyi olsun.
-        Kutu("Gecit", kok.transform, new Vector3(0f, 1.9f, 0f), new Vector3(3f, 3.4f, 0.18f), m.zindanGirisi, false);
+        Kutu("Gecit", model.transform, new Vector3(0f, 1.9f, 0f), new Vector3(3f, 3.4f, 0.18f), m.zindanGirisi, false);
 
         NoktaIsik(kok.transform, new Vector3(0f, 2f, -1.2f), new Color(0.65f, 0.35f, 1f), 7f, 12f);
 
@@ -636,62 +485,6 @@ public static class PrototipSahneKurucu
             .Uygula();
 
         return giris;
-    }
-
-    private static Armory SilahlikKur(Transform ebeveyn, Vector3 konum, Materyaller m)
-    {
-        GameObject kok = new GameObject("Silahlik");
-        kok.transform.SetParent(ebeveyn, false);
-        kok.transform.localPosition = konum;
-
-        // Duvara dayalı bir silah rafı görünümü.
-        Kutu("Taban", kok.transform, new Vector3(0f, 0.08f, 0f), new Vector3(3.2f, 0.16f, 1.4f), m.sunak, false);
-        Kutu("Arkalik", kok.transform, new Vector3(0f, 1.5f, 0.55f), new Vector3(3.2f, 3f, 0.3f), m.sunak);
-        Kutu("Raf1", kok.transform, new Vector3(0f, 1f, 0f), new Vector3(3f, 0.14f, 1f), m.sunak, false);
-        Kutu("Raf2", kok.transform, new Vector3(0f, 2f, 0f), new Vector3(3f, 0.14f, 1f), m.sunak, false);
-        Kutu("Parilti", kok.transform, new Vector3(0f, 1.5f, 0.35f), new Vector3(2.6f, 2.6f, 0.12f), m.silahlik, false);
-
-        NoktaIsik(kok.transform, new Vector3(0f, 1.8f, -0.8f), new Color(0.6f, 0.8f, 1f), 5.5f, 9f);
-
-        Armory silahlik = kok.AddComponent<Armory>();
-        new Baglayici(silahlik)
-            .Sayi("radius", 2.8f)
-            .Sayi("promptHeight", 2.4f)
-            .Uygula();
-
-        return silahlik;
-    }
-
-    private static StatAltar SunakKur(Transform ebeveyn, Vector3 konum, StatType stat, Material kristalMat, Materyaller m)
-    {
-        GameObject kok = new GameObject("Sunak_" + stat);
-        kok.transform.SetParent(ebeveyn, false);
-        kok.transform.localPosition = konum;
-
-        Kutu("Kaide", kok.transform, new Vector3(0f, 0.7f, 0f), new Vector3(1.3f, 1.4f, 1.3f), m.sunak);
-        Kure("Kristal", kok.transform, new Vector3(0f, 1.85f, 0f), Vector3.one * 0.75f, kristalMat, false);
-
-        NoktaIsik(kok.transform, new Vector3(0f, 1.9f, 0f), StatRengi(stat), 4.5f, 8f);
-
-        StatAltar sunak = kok.AddComponent<StatAltar>();
-        new Baglayici(sunak)
-            .Numaralandirma("stat", (int)stat)
-            .Sayi("radius", 2.3f)
-            .Sayi("promptHeight", 2.2f)
-            .Uygula();
-
-        return sunak;
-    }
-
-    private static Color StatRengi(StatType stat)
-    {
-        switch (stat)
-        {
-            case StatType.Strength: return new Color(1f, 0.32f, 0.26f);
-            case StatType.Agility: return new Color(0.4f, 1f, 0.5f);
-            case StatType.Intellect: return new Color(0.42f, 0.6f, 1f);
-            default: return new Color(1f, 0.85f, 0.35f);
-        }
     }
 
     // =====================================================================
@@ -714,7 +507,7 @@ public static class PrototipSahneKurucu
     }
 
     /// <summary>Bir alanın sıcak renkli nokta ışıkları ve soğuk dolgu ışığı.</summary>
-    private static void IsiklariKur(Transform kok, Vector3 merkez, float ofset)
+    private static void IsiklariKur(Transform kok, Vector3 merkez, float ofset, float siddetCarpani = 1f)
     {
         GameObject grup = new GameObject("Isiklar_" + Mathf.RoundToInt(merkez.x));
         grup.transform.SetParent(kok, false);
@@ -730,11 +523,11 @@ public static class PrototipSahneKurucu
 
         for (int i = 0; i < noktalar.Length; i++)
         {
-            NoktaIsik(grup.transform, noktalar[i], new Color(1f, 0.48f, 0.18f), 7.5f, ofset * 2.2f);
+            NoktaIsik(grup.transform, noktalar[i], new Color(1f, 0.48f, 0.18f), 7.5f * siddetCarpani, ofset * 2.2f);
         }
 
         // Merkeze soğuk, çok loş bir dolgu ışığı: köşeler tamamen kararmasın.
-        NoktaIsik(grup.transform, new Vector3(0f, 6f, 0f), new Color(0.4f, 0.5f, 0.85f), 2.2f, ofset * 3.6f);
+        NoktaIsik(grup.transform, new Vector3(0f, 6f, 0f), new Color(0.4f, 0.5f, 0.85f), 2.2f * siddetCarpani, ofset * 3.6f);
     }
 
     private static Light NoktaIsik(Transform ebeveyn, Vector3 konum, Color renk, float siddet, float menzil)
@@ -837,48 +630,78 @@ public static class PrototipSahneKurucu
 
     private static GameObject OyuncuKur(Materyaller m, Vector3 konum,
         out PlayerController kontrol, out PlayerHealth can, out PlayerInteractor etkilesim,
-        out Transform gogus, out Renderer[] gorseller)
+        out Transform gogus, out Transform elRZar, out Renderer[] gorseller,
+        out Animator elciAnimator, out ElciAnimasyonKoprusu elciKopru, out Transform modelKok)
     {
         GameObject kok = new GameObject("Oyuncu");
         kok.transform.position = konum;
 
-        // Pivot ayak hizasında: height 2, radius 0.5, center (0, 1, 0).
+        // Pivot ayak hizasında (y = 0): Elçi modeline göre boy 1.84, yarıçap 0.35, merkez (0, 0.92, 0).
         CharacterController cc = kok.AddComponent<CharacterController>();
-        cc.height = 2f;
-        cc.radius = 0.5f;
-        cc.center = new Vector3(0f, 1f, 0f);
+        cc.height = ElciModelKurucu.ElciBoy;
+        cc.radius = ElciModelKurucu.ElciYaricap;
+        cc.center = new Vector3(0f, ElciModelKurucu.ElciBoy * 0.5f, 0f);
         cc.slopeLimit = 50f;
         cc.stepOffset = 0.3f;
         cc.skinWidth = 0.04f;
         cc.minMoveDistance = 0f;
 
-        GameObject govde = Kapsul("Govde", kok.transform, new Vector3(0f, 1f, 0f), Vector3.one, m.oyuncu, false);
-        GameObject yon = Kutu("Yon", kok.transform, new Vector3(0f, 1.15f, 0.55f),
-            new Vector3(0.34f, 0.26f, 0.5f), m.oyuncuYon, false);
+        // Tüm görsel parçalar collider'sız "Model" çocuğu altında; işlevsel bileşenler kökte kalır.
+        GameObject model = ModelKokuOlustur(kok.transform, Vector3.zero);
+        modelKok = model.transform;
 
-        gogus = Nokta("GogusNoktasi", kok.transform, new Vector3(0f, 1.2f, 0f));
+        /* Eski kapsül kurulumu (artık kullanılmıyor; Elci.fbx ile değiştirildi):
+        Kapsul("Govde", model.transform, new Vector3(0f, 1f, 0f), Vector3.one, m.oyuncu, false);
+        Kutu("Yon", model.transform, new Vector3(0f, 1.15f, 0.55f),
+            new Vector3(0.34f, 0.26f, 0.5f), m.oyuncuYon, false);
+        */
+
+        bool elciKuruldu = ElciModelKurucu.ElciModeliniYerlestir(
+            model.transform,
+            out elciAnimator,
+            out Transform gogusZar,
+            out elRZar,
+            out gorseller);
+
+        if (elciKuruldu && gogusZar != null)
+        {
+            gogus = gogusZar;
+        }
+        else
+        {
+            gogus = Nokta("GogusNoktasi", kok.transform, new Vector3(0f, 1.2f, 0f));
+        }
+
+        // Oyuncuyu takip eden yumuşak, sıcak ve gölgesiz nokta ışık (karanlık köşelerde okunabilirlik).
+        Light oyuncuIsik = NoktaIsik(kok.transform, new Vector3(0f, 1.85f, 0f),
+            new Color(1f, 0.86f, 0.64f), 2.2f, 6.5f);
+        oyuncuIsik.name = "OyuncuIsigi";
+        oyuncuIsik.shadows = LightShadows.None;
+
+        // Oyuncu ayak altı gölge diski ve altın (#F2B84B) halka göstergesi (0.35 yarıçapa uyumlu).
+        AyakAltiGostergesiEkle(kok.transform, AyakAltiGostergesi.CanliTipi.Oyuncu);
 
         kontrol = kok.AddComponent<PlayerController>();
         can = kok.AddComponent<PlayerHealth>();
         etkilesim = kok.AddComponent<PlayerInteractor>();
+        VurulmaParlamasiGarantile(kok);
+        elciKopru = kok.AddComponent<ElciAnimasyonKoprusu>();
 
-        gorseller = new Renderer[]
+        if (gorseller == null || gorseller.Length == 0)
         {
-            govde.GetComponent<MeshRenderer>(),
-            yon.GetComponent<MeshRenderer>()
-        };
+            gorseller = model.GetComponentsInChildren<Renderer>(true);
+        }
 
         return kok;
     }
 
-    private static GameObject KameraKur(Vector3 hedefKonum, out IsometricCamera iso)
+    private static GameObject KameraKur(Vector3 hedefKonum, out IsometricCamera iso, out OnuKapatanSaydamlastirma onuKapatan)
     {
         GameObject go = new GameObject("IzometrikKamera");
         go.tag = "MainCamera";
 
         Camera cam = go.AddComponent<Camera>();
         cam.orthographic = true;
-        cam.orthographicSize = 9f;
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 200f;
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -891,8 +714,11 @@ public static class PrototipSahneKurucu
         urpVeri.renderShadows = true;
 
         iso = go.AddComponent<IsometricCamera>();
+        iso.ApplySettings();
+        onuKapatan = go.AddComponent<OnuKapatanSaydamlastirma>();
+        go.AddComponent<AudioListener>();
 
-        Quaternion rot = Quaternion.Euler(50f, 45f, 0f);
+        Quaternion rot = iso.ViewRotation;
         go.transform.SetPositionAndRotation(hedefKonum - rot * Vector3.forward * 30f, rot);
 
         return go;
@@ -935,7 +761,14 @@ public static class PrototipSahneKurucu
         public GameObject sonucGostergesi;
         public GameObject kovalayan;
         public GameObject mermiAtan;
+        public GameObject iskeletGardiyan;
+        public GameObject zincirliMahkum;
+        public GameObject mantarKulu;
+        public GameObject dikenKusu;
         public GameObject boss;
+        public GameObject bossZarUstasi;
+        public GameObject bossSahtePeygamber;
+        public GameObject bossCurukCadi;
         public GameObject mermi;
         public GameObject hasarYazisi;
         public GameObject vurusPatlama;
@@ -946,10 +779,15 @@ public static class PrototipSahneKurucu
         public GameObject sandikBelirme;
         public GameObject alev;
         public GameObject sandik;
+        public GameObject kirintiParca;
     }
 
     private static Prefablar PrefablariOlustur(Materyaller m)
     {
+        // Oyuncu objeleri FBX malzemesi ve Animator Controller'ları prefab kurulumundan önce hazır olsun.
+        GorselKurucu.OyuncuMalzemesiGarantile();
+        OyuncuModelKurucu.TumAnimatorControllerlariKur();
+
         Prefablar p = new Prefablar();
 
         p.vurusPatlama = ParcacikPrefabi("VurusPatlama", m.vurusParcacik,
@@ -971,19 +809,55 @@ public static class PrototipSahneKurucu
         p.sonucGostergesi = SonucGostergesiPrefabi(m);
         p.mermi = MermiPrefabi(m);
         p.zar = ZarPrefabi(m, p.sonucGostergesi);
-        p.kovalayan = KovalayanPrefabi(m);
-        p.mermiAtan = MermiAtanPrefabi(m, p.mermi);
-        p.boss = BossPrefabi(m, p.mermi, p.kovalayan);
         p.sandik = SandikPrefabi(m);
+        p.kirintiParca = OyuncuModelKurucu.KirintiPrefabiKur();
 
         AssetDatabase.SaveAssets();
         return p;
     }
 
+    /// <summary>
+    /// Mevcut sahneyi yeniden kurmadan Zar.prefab, Sandik.prefab ve açık sahnedeki
+    /// Fx/RoomDoor/TrapTile referanslarını yeni Oyuncu FBX modelleriyle günceller.
+    /// </summary>
+    public static void OyuncuPrefablariniGuncelle(GameObject kirintiPrefab)
+    {
+        // Prefablar yerinde güncellenir (silinip yeniden kurulmaz) ki kurulu sahnedeki
+        // dicePrefab/chestPrefab referanslarının fileID'leri kopmasın.
+        if (!OyuncuModelKurucu.ZarPrefabiniYerindeGuncelle(PrefabKlasor + "/Zar.prefab"))
+        {
+            Debug.LogWarning("[Zar Prototip] Zar.prefab yerinde güncellenemedi (prefab ya da FBX eksik).");
+        }
+        if (!OyuncuModelKurucu.SandikPrefabiniYerindeGuncelle(PrefabKlasor + "/Sandik.prefab"))
+        {
+            Debug.LogWarning("[Zar Prototip] Sandik.prefab yerinde güncellenemedi (prefab ya da FBX eksik).");
+        }
+
+        // Açık sahnedeki Fx bileşenine KirintiParca prefabını bağla.
+        Fx sahneFx = Object.FindFirstObjectByType<Fx>();
+        if (sahneFx != null && kirintiPrefab != null)
+        {
+            new Baglayici(sahneFx).Nesne("shardDropPrefab", kirintiPrefab).Uygula();
+            EditorUtility.SetDirty(sahneFx);
+        }
+    }
+
     private static GameObject ZarPrefabi(Materyaller m, GameObject sonucGostergesi)
     {
         GameObject kok = new GameObject("Zar");
-        Kutu("Govde", kok.transform, Vector3.zero, Vector3.one * 0.45f, m.zar, false);
+
+        // Görseller "Model" altında (collider'sız); iz, tip etiketi ve bileşenler kökte kalır.
+        GameObject model = ModelKokuOlustur(kok.transform, Vector3.zero);
+        bool fbxKuruldu = OyuncuModelKurucu.ZarModelleriniKur(
+            model.transform, out GameObject[] saglamModeller, out GameObject[] catlakModeller);
+        if (!fbxKuruldu)
+        {
+            Kutu("Govde", model.transform, Vector3.zero, Vector3.one * 0.45f, m.zar, false);
+            model.transform.localScale = Vector3.one * OyuncuModelKurucu.ZarDunyaOlcegi;
+            OyuncuModelKurucu.ZarDisHatlariniKur(model.transform, m.zarDisHat, OyuncuModelKurucu.ZarDisHatOlcegi);
+        }
+
+        TextMeshPro tipEtiketi = OyuncuModelKurucu.ZarTipEtiketiKur(kok.transform);
 
         TrailRenderer iz = kok.AddComponent<TrailRenderer>();
         iz.sharedMaterial = m.zarIz;
@@ -998,21 +872,32 @@ public static class PrototipSahneKurucu
         iz.receiveShadows = false;
         iz.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
         iz.colorGradient = Gradient2(
-            new Color(1f, 0.92f, 0.5f), 1f,
-            new Color(1f, 0.4f, 0.08f), 0f);
+            new Color(1f, 0.90f, 0.62f), 0.95f,
+            new Color(242f / 255f, 184f / 255f, 75f / 255f), 0f);
 
         Dice zar = kok.AddComponent<Dice>();
-        new Baglayici(zar)
+        Baglayici bag = new Baglayici(zar)
             .Nesne("trail", iz)
             .Nesne("resultDisplayPrefab", sonucGostergesi)
-            .Uygula();
+            .Nesne("modelRoot", model.transform)
+            .Sayi("modelScale", OyuncuModelKurucu.ZarDunyaOlcegi)
+            .Sayi("outlineScale", OyuncuModelKurucu.ZarDisHatOlcegi)
+            .Nesne("goldOutlineMaterial", m.zarDisHat)
+            .Nesne("typeLabel", tipEtiketi);
+        if (fbxKuruldu)
+        {
+            bag.Dizi("faceModels", saglamModeller)
+               .Dizi("crackedFaceModels", catlakModeller);
+        }
+        bag.Uygula();
 
         return PrefabKaydet(kok, "Zar");
     }
 
     /// <summary>
-    /// Sonuç göstergesi: kare çerçeve (zar yüzü) ve üstündeki sayı.
-    /// Dönerken slot makinesi gibi değişir, sonuç belirince büyür ve düşmana iner.
+    /// Sonuç göstergesi: zarın üstünde büyük 3B TMP sayı, "d8 → 7" etiketi ve kritikte
+    /// büyük altın (#F2B84B) "KRİTİK" başlığı. Dönerken slot makinesi gibi karışır,
+    /// sonuç belirince pop ile büyür ve düşmana iner.
     /// </summary>
     private static GameObject SonucGostergesiPrefabi(Materyaller m)
     {
@@ -1021,33 +906,31 @@ public static class PrototipSahneKurucu
         GameObject gorsel = new GameObject("Gorsel");
         gorsel.transform.SetParent(kok.transform, false);
 
-        // Yazı kameraya dönük tarafta, çerçeve plakası arkasında.
-        GameObject yaziGo = new GameObject("Yazi");
-        yaziGo.transform.SetParent(gorsel.transform, false);
+        // Büyük sonuç sayısı (çerçevenin önünde).
+        TextMeshPro sayiYazi = DunyaTmpOlustur(
+            gorsel.transform, "Sayi", new Vector3(0f, 0f, -0.02f),
+            "6", 6f, Color.white, new Vector2(4f, 1.8f));
 
-        TextMesh yazi = yaziGo.AddComponent<TextMesh>();
-        Font font = YaziFontu();
-        yazi.font = font;
-        yazi.text = "6";
-        yazi.fontSize = 64;
-        yazi.fontStyle = FontStyle.Bold;
-        yazi.characterSize = 0.2f;
-        yazi.anchor = TextAnchor.MiddleCenter;
-        yazi.alignment = TextAlignment.Center;
-        yazi.color = Color.white;
+        // Sonuç biçim etiketi ("d8 → 7").
+        TextMeshPro sonucEtiketi = DunyaTmpOlustur(
+            gorsel.transform, "SonucEtiketi", new Vector3(0f, 0.62f, -0.02f),
+            "d6 → 6", 3.1f, Color.white, new Vector2(5.5f, 1.2f));
+        sonucEtiketi.gameObject.SetActive(false);
 
-        MeshRenderer yaziRenderer = yaziGo.GetComponent<MeshRenderer>();
-        if (yaziRenderer == null) yaziRenderer = yaziGo.AddComponent<MeshRenderer>();
-        if (font != null) yaziRenderer.sharedMaterial = font.material;
-        yaziRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        yaziRenderer.receiveShadows = false;
+        // Kritik (en yüksek yüz) geldiğinde açılan altın "KRİTİK" etiketi.
+        TextMeshPro kritikEtiketi = DunyaTmpOlustur(
+            gorsel.transform, "KritikEtiketi", new Vector3(0f, 1.12f, -0.02f),
+            "KRİTİK", 4.2f, UiKit.Gold, new Vector2(5.5f, 1.2f));
+        kritikEtiketi.gameObject.SetActive(false);
 
         GameObject cerceve = Kutu("Cerceve", gorsel.transform, new Vector3(0f, 0f, 0.08f),
             new Vector3(0.85f, 0.85f, 0.06f), m.sonucCerceve, false);
 
         DiceResultDisplay gostergeBilesen = kok.AddComponent<DiceResultDisplay>();
         new Baglayici(gostergeBilesen)
-            .Nesne("text", yazi)
+            .Nesne("numberText", sayiYazi)
+            .Nesne("resultLabel", sonucEtiketi)
+            .Nesne("critLabel", kritikEtiketi)
             .Nesne("frameRenderer", cerceve.GetComponent<MeshRenderer>())
             .Nesne("visual", gorsel.transform)
             .Uygula();
@@ -1055,108 +938,38 @@ public static class PrototipSahneKurucu
         return PrefabKaydet(kok, "SonucGostergesi");
     }
 
-    private static GameObject KovalayanPrefabi(Materyaller m)
+    private static TextMeshPro DunyaTmpOlustur(
+        Transform ebeveyn,
+        string ad,
+        Vector3 yerelKonum,
+        string metin,
+        float boyut,
+        Color renk,
+        Vector2 kutuBoyutu)
     {
-        GameObject kok = new GameObject("Kovalayan");
+        GameObject go = new GameObject(ad);
+        go.transform.SetParent(ebeveyn, false);
+        go.transform.localPosition = yerelKonum;
+        go.transform.localRotation = Quaternion.identity;
+        go.transform.localScale = Vector3.one;
 
-        GameObject govde = Kapsul("Govde", kok.transform, new Vector3(0f, 1f, 0f), Vector3.one, m.kovalayan, true);
-        Kutu("Goz", kok.transform, new Vector3(0f, 1.6f, 0.45f), new Vector3(0.52f, 0.14f, 0.1f), m.zar, false);
+        TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+        if (TMP_Settings.defaultFontAsset != null) tmp.font = TMP_Settings.defaultFontAsset;
+        tmp.text = metin;
+        tmp.fontSize = boyut;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.color = renk;
+        tmp.rectTransform.sizeDelta = kutuBoyutu;
 
-        NavMeshAgent ajan = kok.AddComponent<NavMeshAgent>();
-        AjanAyarla(ajan, 0.5f, 2f, 3.4f, 1.2f);
+        if (tmp.TryGetComponent(out MeshRenderer mr))
+        {
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
 
-        EnemyHealth can = kok.AddComponent<EnemyHealth>();
-        new Baglayici(can)
-            .TamSayi("maxHealth", 80)
-            .Sayi("headHeight", 2.3f)
-            .Dizi("bodyRenderers", new Object[] { govde.GetComponent<MeshRenderer>() })
-            .Renk("baseColor", new Color(0.62f, 0.12f, 0.12f))
-            .Renk("telegraphColor", new Color(1f, 0.78f, 0.12f))
-            .Uygula();
-
-        kok.AddComponent<ChaserEnemy>();
-        CanCubuguEkle(kok.transform, 2.75f, 1.3f, m);
-
-        return PrefabKaydet(kok, "Kovalayan");
-    }
-
-    private static GameObject MermiAtanPrefabi(Materyaller m, GameObject mermiPrefabi)
-    {
-        GameObject kok = new GameObject("MermiAtan");
-
-        GameObject govde = Kapsul("Govde", kok.transform, new Vector3(0f, 1f, 0f), Vector3.one, m.mermiAtan, true);
-        Kutu("Goz", kok.transform, new Vector3(0f, 1.6f, 0.45f), new Vector3(0.52f, 0.14f, 0.1f), m.mermi, false);
-
-        NavMeshAgent ajan = kok.AddComponent<NavMeshAgent>();
-        AjanAyarla(ajan, 0.5f, 2f, 3f, 0.1f);
-
-        EnemyHealth can = kok.AddComponent<EnemyHealth>();
-        new Baglayici(can)
-            .TamSayi("maxHealth", 50)
-            .Sayi("headHeight", 2.3f)
-            .Dizi("bodyRenderers", new Object[] { govde.GetComponent<MeshRenderer>() })
-            .Renk("baseColor", new Color(0.36f, 0.16f, 0.52f))
-            .Renk("telegraphColor", new Color(1f, 0.3f, 0.75f))
-            .Uygula();
-
-        ShooterEnemy atici = kok.AddComponent<ShooterEnemy>();
-        new Baglayici(atici)
-            .Nesne("projectilePrefab", mermiPrefabi)
-            .Uygula();
-
-        CanCubuguEkle(kok.transform, 2.75f, 1.3f, m);
-
-        return PrefabKaydet(kok, "MermiAtan");
-    }
-
-    /// <summary>Zindan Bekçisi: diğer düşmanların yaklaşık 2,5 katı, farklı renk.</summary>
-    private static GameObject BossPrefabi(Materyaller m, GameObject mermiPrefabi, GameObject kovalayanPrefabi)
-    {
-        GameObject kok = new GameObject("Boss");
-
-        const float olcek = 2.5f;
-
-        GameObject govde = Kapsul("Govde", kok.transform, new Vector3(0f, olcek, 0f),
-            Vector3.one * olcek, m.boss, true);
-        Kutu("Goz", kok.transform, new Vector3(0f, olcek * 1.55f, olcek * 0.45f),
-            new Vector3(1.3f, 0.28f, 0.25f), m.kritikParcacikKati, false);
-
-        NavMeshAgent ajan = kok.AddComponent<NavMeshAgent>();
-        AjanAyarla(ajan, 0.9f, olcek * 2f, 2.6f, 1.5f);
-
-        EnemyHealth can = kok.AddComponent<EnemyHealth>();
-        new Baglayici(can)
-            .TamSayi("maxHealth", 600)
-            .Sayi("headHeight", olcek * 2.1f)
-            .Dizi("bodyRenderers", new Object[] { govde.GetComponent<MeshRenderer>() })
-            .Renk("baseColor", new Color(0.3f, 0.12f, 0.42f))
-            .Renk("telegraphColor", new Color(1f, 0.85f, 0.2f))
-            .Renk("enragedColor", new Color(1f, 0.18f, 0.1f))
-            .Renk("stunnedColor", new Color(0.45f, 0.55f, 0.85f))
-            .Dogru("isBoss", true)
-            .Sayi("flameHeight", olcek)
-            .Uygula();
-
-        // Hücum yönünü gösteren yer çizgisi.
-        GameObject cizgiGo = new GameObject("HucumCizgisi");
-        cizgiGo.transform.SetParent(kok.transform, false);
-        LineRenderer cizgi = cizgiGo.AddComponent<LineRenderer>();
-        CizgiAyarla(cizgi, m.hucumCizgisi, 1.1f,
-            new Color(1f, 0.25f, 0.15f), 0.85f, new Color(1f, 0.6f, 0.1f), 0.1f);
-        cizgi.enabled = false;
-
-        BossEnemy boss = kok.AddComponent<BossEnemy>();
-        new Baglayici(boss)
-            .Metin("bossName", "Zindan Bekçisi")
-            .Nesne("chargeLine", cizgi)
-            .Nesne("projectilePrefab", mermiPrefabi)
-            .Nesne("summonPrefab", kovalayanPrefabi)
-            .Sayi("muzzleHeight", olcek * 0.9f)
-            .Uygula();
-
-        CanCubuguEkle(kok.transform, olcek * 2.4f, 3.2f, m);
-
-        return PrefabKaydet(kok, "Boss");
+        return tmp;
     }
 
     /// <summary>
@@ -1216,8 +1029,13 @@ public static class PrototipSahneKurucu
     {
         GameObject kok = new GameObject("Mermi");
 
-        // Collider yok: mermi kendi küresel taramasını yapıyor, zarın hedefi olmamalı.
-        Kure("Govde", kok.transform, Vector3.zero, Vector3.one * 0.38f, m.mermi, false);
+        // Tetikleyici collider kökte: mermi kendi küresel taramasını yapar, zarın hedefi olmaz.
+        SphereCollider carpisma = kok.AddComponent<SphereCollider>();
+        carpisma.radius = 0.2f;
+        carpisma.isTrigger = true;
+
+        GameObject model = ModelKokuOlustur(kok.transform, Vector3.zero);
+        Kure("Govde", model.transform, Vector3.zero, Vector3.one * 0.38f, m.mermi, false);
 
         TrailRenderer iz = kok.AddComponent<TrailRenderer>();
         iz.sharedMaterial = m.mermiIz;
@@ -1243,23 +1061,45 @@ public static class PrototipSahneKurucu
     {
         GameObject kok = new GameObject("Sandik");
 
-        Kutu("Taban", kok.transform, new Vector3(0f, 0.04f, 0f), new Vector3(1.6f, 0.08f, 1.6f), m.sunak, false);
+        // Kök çarpıştırıcısı sandık boyutunda; görseller collider'sız "Model" altında.
+        BoxCollider carpisma = kok.AddComponent<BoxCollider>();
+        carpisma.center = new Vector3(0f, 0.5f, 0f);
+        carpisma.size = new Vector3(1.2f, 1f, 1f);
+
+        GameObject model = ModelKokuOlustur(kok.transform, Vector3.zero);
 
         GameObject govde = new GameObject("Govde");
-        govde.transform.SetParent(kok.transform, false);
-        govde.transform.localPosition = new Vector3(0f, 0.42f, 0f);
+        govde.transform.SetParent(model.transform, false);
 
-        Kutu("Kasa", govde.transform, Vector3.zero, new Vector3(1.05f, 0.7f, 0.8f), m.sunak, false);
-        Kutu("Kapak", govde.transform, new Vector3(0f, 0.42f, 0f), new Vector3(1.12f, 0.16f, 0.88f), m.sandik, false);
+        bool fbxKuruldu = OyuncuModelKurucu.SandikModelleriniKur(
+            govde.transform, out GameObject[] turModelleri, out Animator[] turAnimatorleri);
 
-        NoktaIsik(kok.transform, new Vector3(0f, 1f, 0f), new Color(1f, 0.82f, 0.35f), 5.5f, 9f);
+        if (fbxKuruldu)
+        {
+            // FBX sandıkların pivotu tabandadır (y = 0); hafifçe havada süzülmesi için küçük taban ofseti.
+            govde.transform.localPosition = new Vector3(0f, 0.06f, 0f);
+        }
+        else
+        {
+            Kutu("Taban", model.transform, new Vector3(0f, 0.04f, 0f), new Vector3(1.6f, 0.08f, 1.6f), m.sunak, false);
+            govde.transform.localPosition = new Vector3(0f, 0.42f, 0f);
+            Kutu("Kasa", govde.transform, Vector3.zero, new Vector3(1.05f, 0.7f, 0.8f), m.sunak, false);
+            Kutu("Kapak", govde.transform, new Vector3(0f, 0.42f, 0f), new Vector3(1.12f, 0.16f, 0.88f), m.sandik, false);
+        }
+
+        NoktaIsik(kok.transform, new Vector3(0f, 1.15f, 0f), new Color(1f, 0.82f, 0.35f), 2.6f, 6f); // Altın sandık albedosunu patlatmasın diye kısık
 
         TreasureChest sandik = kok.AddComponent<TreasureChest>();
-        new Baglayici(sandik)
+        Baglayici bag = new Baglayici(sandik)
             .Nesne("body", govde.transform)
             .Sayi("radius", 2.5f)
-            .Sayi("promptHeight", 1.5f)
-            .Uygula();
+            .Sayi("promptHeight", 1.6f);
+        if (fbxKuruldu)
+        {
+            bag.Dizi("kindModels", turModelleri)
+               .Dizi("kindAnimators", turAnimatorleri);
+        }
+        bag.Uygula();
 
         return PrefabKaydet(kok, "Sandik");
     }
@@ -1275,25 +1115,26 @@ public static class PrototipSahneKurucu
     {
         GameObject kok = new GameObject("HasarYazisi");
 
-        TextMesh yazi = kok.AddComponent<TextMesh>();
-        Font font = YaziFontu();
-
-        yazi.font = font;
+        TextMeshPro yazi = kok.AddComponent<TextMeshPro>();
+        if (TMP_Settings.defaultFontAsset != null) yazi.font = TMP_Settings.defaultFontAsset;
         yazi.text = "0";
-        yazi.fontSize = 64;
-        yazi.fontStyle = FontStyle.Bold;
-        yazi.characterSize = 0.16f;
-        yazi.anchor = TextAnchor.MiddleCenter;
-        yazi.alignment = TextAlignment.Center;
+        yazi.fontSize = 6.2f;
+        yazi.fontStyle = FontStyles.Bold;
+        yazi.alignment = TextAlignmentOptions.Center;
+        yazi.textWrappingMode = TextWrappingModes.NoWrap;
         yazi.color = Color.white;
+        yazi.rectTransform.sizeDelta = new Vector2(6f, 2f);
 
-        MeshRenderer mr = kok.GetComponent<MeshRenderer>();
-        if (mr == null) mr = kok.AddComponent<MeshRenderer>();
-        if (font != null) mr.sharedMaterial = font.material;
-        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        mr.receiveShadows = false;
+        if (yazi.TryGetComponent(out MeshRenderer mr))
+        {
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
 
-        kok.AddComponent<DamageText>();
+        DamageText bilesen = kok.AddComponent<DamageText>();
+        new Baglayici(bilesen)
+            .Nesne("label", yazi)
+            .Uygula();
 
         return PrefabKaydet(kok, "HasarYazisi");
     }
@@ -1430,6 +1271,7 @@ public static class PrototipSahneKurucu
         public Material oyuncu;
         public Material oyuncuYon;
         public Material zar;
+        public Material zarDisHat;
         public Material zarIz;
         public Material sonucCerceve;
         public Material menzilCizgisi;
@@ -1475,6 +1317,7 @@ public static class PrototipSahneKurucu
 
         // Zar ve sonuç çerçevesi sahnenin en parlak şeyleri olsun.
         m.zar = Lit("M_Zar", new Color(1f, 0.94f, 0.65f), 0.75f, new Color(3.2f, 2.3f, 0.8f));
+        m.zarDisHat = OyuncuModelKurucu.ZarDisHatMalzemesiGarantile();
         m.sonucCerceve = Lit("M_SonucCerceve", Color.white, 0.8f, new Color(2.4f, 2.4f, 2.4f));
 
         m.kovalayan = Lit("M_Kovalayan", new Color(0.62f, 0.12f, 0.12f), 0.25f, new Color(0.1f, 0.02f, 0.02f));
@@ -1495,8 +1338,278 @@ public static class PrototipSahneKurucu
         m.vurusParcacik = Parcacik("M_VurusParcacik", Color.white);
         m.kritikParcacik = Parcacik("M_KritikParcacik", new Color(1f, 0.6f, 0.2f));
 
+        AyakAltiMateryalleriniGarantile();
+
         AssetDatabase.SaveAssets();
         return m;
+    }
+
+    // =====================================================================
+    // Ayak Altı Göstergesi ve Vurulma Parlaması Kurucu Yardımcıları
+    // =====================================================================
+
+    private const string AyakAltiDokuKlasoru = KokKlasor + "/Gorsel/Efektler";
+    private const string AyakAltiGolgeDokuYolu = AyakAltiDokuKlasoru + "/Doku_AyakAlti_Golge.png";
+    private const string AyakAltiHalkaInceDokuYolu = AyakAltiDokuKlasoru + "/Doku_AyakAlti_HalkaInce.png";
+    private const string AyakAltiHalkaKalinDokuYolu = AyakAltiDokuKlasoru + "/Doku_AyakAlti_HalkaKalin.png";
+
+    private static readonly Color AyakAltiGolgeRenk = new Color(0.02f, 0.02f, 0.03f, 0.62f);
+    private static readonly Color AyakAltiOyuncuRenk = new Color(242f / 255f, 184f / 255f, 75f / 255f, 0.90f); // #F2B84B
+    private static readonly Color AyakAltiDusmanRenk = new Color(200f / 255f, 72f / 255f, 74f / 255f, 0.86f);  // #C8484A
+    private static readonly Color AyakAltiBossRenk = new Color(200f / 255f, 72f / 255f, 74f / 255f, 0.94f);    // #C8484A
+    private static readonly Color AyakAltiNpcRenk = new Color(154f / 255f, 150f / 255f, 140f / 255f, 0.34f);   // #9A968C
+
+    private struct AyakAltiMateryalSeti
+    {
+        public Material golge;
+        public Material oyuncu;
+        public Material dusman;
+        public Material boss;
+        public Material npc;
+    }
+
+    /// <summary>
+    /// Ayak altı göstergesinin prosedürel radyal gölge ve ince/kalın halka dokuları ile
+    /// URP uyumlu şeffaf malzemelerini GUID'leri koruyarak oluşturur veya günceller.
+    /// </summary>
+    private static AyakAltiMateryalSeti AyakAltiMateryalleriniGarantile()
+    {
+        KlasorGarantile(AyakAltiDokuKlasoru);
+        KlasorGarantile(MateryalKlasor);
+
+        Texture2D golgeDoku = AyakAltiGolgeDokusuGarantile();
+        Texture2D inceHalkaDoku = AyakAltiHalkaDokusuGarantile(AyakAltiHalkaInceDokuYolu, 0.052f, 0.86f);
+        // Boss halkası normal halkadan 1.6x daha kalın.
+        Texture2D kalinHalkaDoku = AyakAltiHalkaDokusuGarantile(AyakAltiHalkaKalinDokuYolu, 0.052f * 1.6f, 0.84f);
+
+        int golgeSira = (int)RenderQueue.Transparent - 2;
+        int halkaSira = (int)RenderQueue.Transparent - 1;
+
+        return new AyakAltiMateryalSeti
+        {
+            golge = AyakAltiMalzemesiGarantile("M_AyakAlti_Golge", golgeDoku, AyakAltiGolgeRenk, golgeSira),
+            oyuncu = AyakAltiMalzemesiGarantile("M_AyakAlti_Halka_Oyuncu", inceHalkaDoku, AyakAltiOyuncuRenk, halkaSira),
+            dusman = AyakAltiMalzemesiGarantile("M_AyakAlti_Halka_Dusman", inceHalkaDoku, AyakAltiDusmanRenk, halkaSira),
+            boss = AyakAltiMalzemesiGarantile("M_AyakAlti_Halka_Boss", kalinHalkaDoku, AyakAltiBossRenk, halkaSira),
+            npc = AyakAltiMalzemesiGarantile("M_AyakAlti_Halka_Npc", inceHalkaDoku, AyakAltiNpcRenk, halkaSira)
+        };
+    }
+
+    /// <summary>
+    /// Verilen canlı köküne (Model dışına) AyakAltiGostergesi çocuk nesnesini, gölge diski
+    /// ve halka quad'larını ekler ya da mevcutsa günceller.
+    /// </summary>
+    private static AyakAltiGostergesi AyakAltiGostergesiEkle(Transform canliKok, AyakAltiGostergesi.CanliTipi tur)
+    {
+        if (canliKok == null) return null;
+
+        AyakAltiMateryalSeti matlar = AyakAltiMateryalleriniGarantile();
+        Material halkaMat;
+        switch (tur)
+        {
+            case AyakAltiGostergesi.CanliTipi.Oyuncu: halkaMat = matlar.oyuncu; break;
+            case AyakAltiGostergesi.CanliTipi.Boss: halkaMat = matlar.boss; break;
+            case AyakAltiGostergesi.CanliTipi.Npc: halkaMat = matlar.npc; break;
+            default: halkaMat = matlar.dusman; break;
+        }
+
+        Transform mevcut = canliKok.Find("AyakAltiGostergesi");
+        GameObject gostergeKok;
+        if (mevcut != null)
+        {
+            gostergeKok = mevcut.gameObject;
+        }
+        else
+        {
+            gostergeKok = new GameObject("AyakAltiGostergesi");
+            gostergeKok.transform.SetParent(canliKok, false);
+        }
+        gostergeKok.transform.localPosition = Vector3.zero;
+        gostergeKok.transform.localRotation = Quaternion.identity;
+        gostergeKok.transform.localScale = Vector3.one;
+
+        MeshRenderer golgeRenderer = AyakAltiQuadGarantile(gostergeKok.transform, "GolgeDiski", matlar.golge, out Transform golgeT);
+        MeshRenderer halkaRenderer = AyakAltiQuadGarantile(gostergeKok.transform, "Halka", halkaMat, out Transform halkaT);
+
+        AyakAltiGostergesi bilesen = gostergeKok.GetComponent<AyakAltiGostergesi>();
+        if (bilesen == null) bilesen = gostergeKok.AddComponent<AyakAltiGostergesi>();
+
+        new Baglayici(bilesen)
+            .Numaralandirma("canliTipi", (int)tur)
+            .Nesne("golgeMalzemesi", matlar.golge)
+            .Nesne("halkaMalzemesi", halkaMat)
+            .Nesne("golgeTransform", golgeT)
+            .Nesne("golgeRenderer", golgeRenderer)
+            .Nesne("halkaTransform", halkaT)
+            .Nesne("halkaRenderer", halkaRenderer)
+            .Uygula();
+
+        bilesen.OlcegiGuncelle();
+        return bilesen;
+    }
+
+    /// <summary>Verilen düşman/boss köküne VurulmaParlamasi bileşenini ekler (varsa korur).</summary>
+    private static VurulmaParlamasi VurulmaParlamasiGarantile(GameObject kok)
+    {
+        if (kok == null) return null;
+        VurulmaParlamasi parlama = kok.GetComponent<VurulmaParlamasi>();
+        if (parlama == null) parlama = kok.AddComponent<VurulmaParlamasi>();
+        return parlama;
+    }
+
+    private static MeshRenderer AyakAltiQuadGarantile(Transform ebeveyn, string ad, Material mat, out Transform quadTransform)
+    {
+        Transform mevcut = ebeveyn.Find(ad);
+        GameObject go;
+        if (mevcut != null)
+        {
+            go = mevcut.gameObject;
+        }
+        else
+        {
+            go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = ad;
+            go.transform.SetParent(ebeveyn, false);
+            if (go.TryGetComponent(out Collider c)) Object.DestroyImmediate(c);
+        }
+
+        quadTransform = go.transform;
+        MeshRenderer mr = go.GetComponent<MeshRenderer>();
+        if (mr != null)
+        {
+            if (mat != null) mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = LightProbeUsage.Off;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        }
+        return mr;
+    }
+
+    private static Material AyakAltiMalzemesiGarantile(string ad, Texture2D doku, Color renk, int renderQueue)
+    {
+        string yol = MateryalKlasor + "/" + ad + ".mat";
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(yol);
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+
+        bool yeni = mat == null;
+        if (yeni)
+        {
+            mat = new Material(shader) { name = ad };
+        }
+        else if (shader != null && mat.shader != shader)
+        {
+            mat.shader = shader;
+        }
+
+        if (doku != null)
+        {
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", doku);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", doku);
+        }
+
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", renk);
+        if (mat.HasProperty("_Color")) mat.SetColor("_Color", renk);
+        if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+        if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+        if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        if (mat.HasProperty("_SrcBlendAlpha")) mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        if (mat.HasProperty("_DstBlendAlpha")) mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+        if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+        if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
+
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.renderQueue = renderQueue;
+
+        if (yeni) AssetDatabase.CreateAsset(mat, yol);
+        else EditorUtility.SetDirty(mat);
+
+        return AssetDatabase.LoadAssetAtPath<Material>(yol);
+    }
+
+    private static Texture2D AyakAltiGolgeDokusuGarantile()
+    {
+        Texture2D mevcut = AssetDatabase.LoadAssetAtPath<Texture2D>(AyakAltiGolgeDokuYolu);
+        if (mevcut != null) return mevcut;
+
+        const int boyut = 128;
+        Texture2D tex = new Texture2D(boyut, boyut, TextureFormat.RGBA32, false);
+        float yarim = (boyut - 1) * 0.5f;
+
+        for (int y = 0; y < boyut; y++)
+        {
+            for (int x = 0; x < boyut; x++)
+            {
+                float dx = (x - yarim) / yarim;
+                float dy = (y - yarim) / yarim;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float t = Mathf.Clamp01(1f - r);
+                float alfa = t * t * (3f - 2f * t);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alfa));
+            }
+        }
+
+        tex.Apply();
+        return AyakAltiPngKaydet(tex, AyakAltiGolgeDokuYolu);
+    }
+
+    private static Texture2D AyakAltiHalkaDokusuGarantile(string assetYolu, float yariKalinlik, float merkezYaricap)
+    {
+        Texture2D mevcut = AssetDatabase.LoadAssetAtPath<Texture2D>(assetYolu);
+        if (mevcut != null) return mevcut;
+
+        const int boyut = 128;
+        Texture2D tex = new Texture2D(boyut, boyut, TextureFormat.RGBA32, false);
+        float yarim = (boyut - 1) * 0.5f;
+        float yumusatma = 2.5f / boyut;
+
+        for (int y = 0; y < boyut; y++)
+        {
+            for (int x = 0; x < boyut; x++)
+            {
+                float dx = (x - yarim) / yarim;
+                float dy = (y - yarim) / yarim;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float uzaklik = Mathf.Abs(r - merkezYaricap);
+                // GLSL tarzı smoothstep: Mathf.SmoothStep bir enterpolasyondur, eşik fonksiyonu değildir.
+                float t = Mathf.Clamp01((uzaklik - (yariKalinlik - yumusatma)) / (2f * yumusatma));
+                float alfa = 1f - t * t * (3f - 2f * t);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(alfa)));
+            }
+        }
+
+        tex.Apply();
+        return AyakAltiPngKaydet(tex, assetYolu);
+    }
+
+    private static Texture2D AyakAltiPngKaydet(Texture2D geciciDoku, string assetYolu)
+    {
+        byte[] png = geciciDoku.EncodeToPNG();
+        Object.DestroyImmediate(geciciDoku);
+
+        string projeKoku = Path.GetDirectoryName(Application.dataPath);
+        string tamYol = Path.Combine(projeKoku, assetYolu);
+        Directory.CreateDirectory(Path.GetDirectoryName(tamYol));
+        File.WriteAllBytes(tamYol, png);
+
+        AssetDatabase.ImportAsset(assetYolu, ImportAssetOptions.ForceUpdate);
+        if (AssetImporter.GetAtPath(assetYolu) is TextureImporter ti)
+        {
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.mipmapEnabled = false;
+            ti.SaveAndReimport();
+        }
+
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(assetYolu);
     }
 
     private static Material Lit(string ad, Color renk, float parlaklik, Color emisyon)
@@ -1668,10 +1781,38 @@ public static class PrototipSahneKurucu
             return this;
         }
 
+        public Baglayici NumaralandirmaDizisi(string alan, int[] degerler)
+        {
+            SerializedProperty p = Bul(alan);
+            if (p == null) return this;
+
+            int adet = degerler != null ? degerler.Length : 0;
+            p.arraySize = adet;
+            for (int i = 0; i < adet; i++)
+            {
+                p.GetArrayElementAtIndex(i).enumValueIndex = degerler[i];
+            }
+            return this;
+        }
+
         public Baglayici Renk(string alan, Color deger)
         {
             SerializedProperty p = Bul(alan);
             if (p != null) p.colorValue = deger;
+            return this;
+        }
+
+        public Baglayici Vektor3(string alan, Vector3 deger)
+        {
+            SerializedProperty p = Bul(alan);
+            if (p != null) p.vector3Value = deger;
+            return this;
+        }
+
+        public Baglayici Sinir(string alan, Bounds deger)
+        {
+            SerializedProperty p = Bul(alan);
+            if (p != null) p.boundsValue = deger;
             return this;
         }
 

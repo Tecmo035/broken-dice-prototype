@@ -1,0 +1,268 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70e09b4aedac5c242b434e71099f2351, type: 3}
+  m_Name: DekorKiti_Siginak
+  m_EditorClassIdentifier: Assembly-CSharp::DekorKiti
+  alanAdi: Siginak
+  girdiler:
+  - ad: Siginak_Derinlik_DukkanKapisi
+    model: {fileID: 919132149155446097, guid: 67a21ff90a0781d48a75bf45b5e16f3e, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 4.2, y: 1.6}
+    yukseklik: 2.7
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Derinlik_GirisKapisi
+    model: {fileID: 919132149155446097, guid: 2e004f398e37b5f4e8311a60162fab9f, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 5.2, y: 1.5}
+    yukseklik: 4.7
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Derinlik_MaskeliNis
+    model: {fileID: 919132149155446097, guid: b3a889b48b8f78b4aa2bdeed614ad1d7, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 7.2, y: 3.6}
+    yukseklik: 3.9
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Derinlik_ZindanGirisi
+    model: {fileID: 919132149155446097, guid: 91ef6af327416454ca9ed11db6f7565a, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 8.5, y: 4.4}
+    yukseklik: 7.6
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_DisHalka_TasYigini
+    model: {fileID: 919132149155446097, guid: c4597fdac8de8214b8b5163af43930a7, type: 3}
+    prefab: {fileID: 0}
+    kategori: 8
+    ayakIzi: {x: 2.6, y: 2}
+    yukseklik: 1.25
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Isik_Samdan
+    model: {fileID: 919132149155446097, guid: 3d8e316983d6e99499ad2463a171bf71, type: 3}
+    prefab: {fileID: 7802012648860889252, guid: 8dca46391b16f3c4bab912a393f9c5d7, type: 3}
+    kategori: 9
+    ayakIzi: {x: 0.6, y: 0.6}
+    yukseklik: 1.85
+    agirlik: 1
+    isikRengi: {r: 0.7882353, g: 0.4627451, b: 0.23529412, a: 1}
+    altTur: 
+  - ad: Siginak_KenarAlcak_Moloz
+    model: {fileID: 919132149155446097, guid: c862d6f10707db641bb2fdcca16ef9af, type: 3}
+    prefab: {fileID: 0}
+    kategori: 1
+    ayakIzi: {x: 2.2, y: 1.1}
+    yukseklik: 0.6
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_AletDuvari
+    model: {fileID: 919132149155446097, guid: 1f89c65c746842447a2ccb18040d574e, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 2.7, y: 0.55}
+    yukseklik: 2.6
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_DevSutun
+    model: {fileID: 919132149155446097, guid: 6371f19a22c3ebf4b971402cb0e75565, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 2.8, y: 2.8}
+    yukseklik: 7.8
+    agirlik: 0.9
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_IcDuvar_v1
+    model: {fileID: 919132149155446097, guid: 51109f895f494a44696ac6ccaedfec52, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 3.3
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_IcDuvar_v2
+    model: {fileID: 919132149155446097, guid: 23e0fdc671e10f74296d182b20670d39, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 2.9
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_Kemer
+    model: {fileID: 919132149155446097, guid: 1b4360bbb2579704e9322a2327de48d8, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4.4, y: 1.5}
+    yukseklik: 6.5
+    agirlik: 0.7
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_TapinakDuvari_v1
+    model: {fileID: 919132149155446097, guid: 2ac6ac3e42c271a48a5d70e85bf35c51, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4.5, y: 1.7}
+    yukseklik: 6.152
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_KenarYuksek_TapinakDuvari_v2
+    model: {fileID: 919132149155446097, guid: 3641d77b2ca623c46bdc2b678601e52b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4.5, y: 1.7}
+    yukseklik: 4.794
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Kose_YikikKose
+    model: {fileID: 919132149155446097, guid: ca1583655eccbbc40a9e6a246fd59c27, type: 3}
+    prefab: {fileID: 0}
+    kategori: 2
+    ayakIzi: {x: 4, y: 4}
+    yukseklik: 7.3
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_Ayna
+    model: {fileID: 919132149155446097, guid: 4e79bdcd1de02774c82bad0d62f692e3, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.1, y: 0.6}
+    yukseklik: 1.95
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_DevrikSutun
+    model: {fileID: 919132149155446097, guid: 654e63fa499d05f429e5d358f6e854bb, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 3.4, y: 1}
+    yukseklik: 0.85
+    agirlik: 1.2
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_EgitimKuklasi
+    model: {fileID: 919132149155446097, guid: f0bd5cde5c9ab8d49828e28c31913d80, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.2, y: 0.8}
+    yukseklik: 1.95
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_EsyaYigini
+    model: {fileID: 919132149155446097, guid: 01846dc535bad5242b5c918bfb2dad05, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 2, y: 1.3}
+    yukseklik: 1.15
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_GomuluBlok
+    model: {fileID: 919132149155446097, guid: 2ef80e860256a2c44b9126a016de7cb6, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.7, y: 1.1}
+    yukseklik: 0.75
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_KirikHeykel
+    model: {fileID: 919132149155446097, guid: f7386278b0e8f0f45ab6b821c4326bc4, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.9, y: 0.9}
+    yukseklik: 1.18
+    agirlik: 0.8
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_KostumAskisi
+    model: {fileID: 919132149155446097, guid: 6ace6595007023841929fd54c24f8f17, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.9, y: 0.6}
+    yukseklik: 2.05
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_KostumSandigi
+    model: {fileID: 919132149155446097, guid: c7d5bca35210ab04fa57dff61e507fe6, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1, y: 0.7}
+    yukseklik: 0.9
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_Manken
+    model: {fileID: 919132149155446097, guid: 23118d7b2121b7946978f38fedfac7af, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.8, y: 0.8}
+    yukseklik: 1.78
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_MumKumesi
+    model: {fileID: 919132149155446097, guid: d33e928819423e54d82cc2fef5353df5, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.8, y: 0.7}
+    yukseklik: 0.55
+    agirlik: 0.9
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_OyunAlani_TamirciTezgahi
+    model: {fileID: 919132149155446097, guid: 53db23f07b21b924b97502dd42c0d154, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 3.4, y: 1}
+    yukseklik: 1.15
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Sarkan_ZincirliKandil
+    model: {fileID: 919132149155446097, guid: 7eb5c225bc4e5c94fb07be721c0dec4b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 0.45, y: 0.45}
+    yukseklik: 2.85
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 
+  - ad: Siginak_Zemin_DuaHalisi
+    model: {fileID: 919132149155446097, guid: 2f3152e426c5d494a942d52e1a810b91, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1.24, y: 1.94}
+    yukseklik: 0.04
+    agirlik: 1
+    isikRengi: {r: 0.788, g: 0.463, b: 0.235, a: 1}
+    altTur: 

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f44dba7f56533d543bbbccaa45696834, type: 3}
+  m_Name: catlak_goz
+  m_EditorClassIdentifier: Assembly-CSharp::LutufData
+  id: catlak_goz
+  displayName: "\xC7atlak G\xF6z"
+  effectText: "Kritik e\u015Fi\u011Fi 1 y\xFCz d\xFC\u015Fer."
+  flavor: "Kusurlu bakan, zay\u0131f yeri daha \xE7abuk se\xE7er."
+  requiredStat: 2
+  requiredLevel: 4
+  effect: 10
+  value: 1
+  color: {r: 0.36, g: 0.62, b: 0.96, a: 1}

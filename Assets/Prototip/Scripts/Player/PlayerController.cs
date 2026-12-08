@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,6 +24,10 @@ public class PlayerController : MonoBehaviour
     private float dashDuration = 0.18f;
     [SerializeField, Tooltip("İki kaçınma arasındaki bekleme (saniye).")]
     private float dashCooldown = 0.8f;
+    [SerializeField, Tooltip("Kaçınma bekleme süresi Lütuf çarpanının alt sınırı.")]
+    private float minDashCooldownFactor = 0.3f;
+    [SerializeField, Min(0.01f), Tooltip("Kaçınma sırasında arkada bırakılan siluetler arasındaki süre (saniye).")]
+    private float dashAfterimageInterval = 0.045f;
 
     [Header("Referanslar")]
     [SerializeField, Tooltip("Nişan ışını için kullanılan kamera. Boş ise otomatik bulunur.")]
@@ -33,12 +38,15 @@ public class PlayerController : MonoBehaviour
     private Transform chestPoint;
 
     private CharacterController controller;
+    private MeshFilter[] cachedMeshFilters;
+    private SkinnedMeshRenderer[] cachedSkinnedRenderers;
     private Vector3 aimDirection = Vector3.forward;
     private Vector3 aimPoint;
     private Vector3 dashDirection = Vector3.forward;
     private float verticalVelocity;
     private float dashTimeLeft;
     private float dashCooldownLeft;
+    private float dashAfterimageTimer;
 
     /// <summary>Oyuncudan fare imlecine doğru yatay, normalize edilmiş yön.</summary>
     public Vector3 AimDirection => aimDirection;
@@ -52,6 +60,12 @@ public class PlayerController : MonoBehaviour
     /// <summary>Kaçınma yeniden kullanılabilir mi?</summary>
     public bool DashReady => dashCooldownLeft <= 0f && dashTimeLeft <= 0f;
 
+    /// <summary>Yatay düzlemdeki anlık hareket hızı (birim/saniye; animasyon köprüsü okur).</summary>
+    public float HorizontalSpeed { get; private set; }
+
+    /// <summary>Kaçınma hamlesi başladığında tetiklenir.</summary>
+    public event System.Action OnDash;
+
     /// <summary>Zarın elde durduğu nokta; atanmamışsa kökün kendisi.</summary>
     public Transform ChestPoint => chestPoint != null ? chestPoint : transform;
 
@@ -60,12 +74,28 @@ public class PlayerController : MonoBehaviour
         controller = GetComponent<CharacterController>();
         aimDirection = transform.forward;
         aimPoint = transform.position + aimDirection;
+        CacheModelMeshes();
+    }
+
+    /// <summary>Model değiştiğinde kaçınma silueti için kullanılan mesh önbelleğini yeniler.</summary>
+    public void RefreshModelRenderers()
+    {
+        CacheModelMeshes();
+    }
+
+    private void OnDisable()
+    {
+        HorizontalSpeed = 0f;
     }
 
     private void Update()
     {
         // Sandık paneli açıkken oyuncu hareket edemez ve nişan almaz.
-        if (GamePause.Paused) return;
+        if (GamePause.Paused)
+        {
+            HorizontalSpeed = 0f;
+            return;
+        }
 
         UpdateAim();
 
@@ -78,12 +108,24 @@ public class PlayerController : MonoBehaviour
         UpdateGravity();
 
         controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
+        Vector3 gercekHiz = controller.velocity;
+        gercekHiz.y = 0f;
+        HorizontalSpeed = Time.deltaTime > 0.0001f ? gercekHiz.magnitude : 0f;
         UpdateRotation();
     }
 
     /// <summary>WASD okuması. Çaprazda hızlanma olmaması için vektör normalize edilir.</summary>
     private Vector2 ReadMoveInput()
     {
+#if UNITY_EDITOR
+        // Fragman botu etkinse hareket girdisi doğrudan buradan enjekte edilir.
+        if (FragmanModu.HareketGirdisi.HasValue)
+        {
+            Vector2 enjekte = FragmanModu.HareketGirdisi.Value;
+            if (enjekte.sqrMagnitude > 1f) enjekte.Normalize();
+            return enjekte;
+        }
+#endif
         Keyboard kb = Keyboard.current;
         if (kb == null) return Vector2.zero;
 
@@ -124,6 +166,20 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     private void UpdateAim()
     {
+#if UNITY_EDITOR
+        // Fragman botu etkinse nişan yönü fare yerine botun hedefinden alınır.
+        if (FragmanModu.NisanYonu.HasValue)
+        {
+            Vector3 yon = FragmanModu.NisanYonu.Value;
+            yon.y = 0f;
+            if (yon.sqrMagnitude > 0.0004f)
+            {
+                aimDirection = yon.normalized;
+                aimPoint = transform.position + aimDirection * 6f;
+            }
+            return;
+        }
+#endif
         Camera cam = ResolveCamera();
         Mouse mouse = Mouse.current;
         if (cam == null || mouse == null) return;
@@ -145,16 +201,35 @@ public class PlayerController : MonoBehaviour
         if (dashTimeLeft > 0f)
         {
             dashTimeLeft -= Time.deltaTime;
+            dashAfterimageTimer -= Time.deltaTime;
+            if (dashAfterimageTimer <= 0f && dashTimeLeft > 0f)
+            {
+                dashAfterimageTimer = Mathf.Max(0.02f, dashAfterimageInterval);
+                SpawnDashAfterimage();
+            }
             return;
         }
 
         Keyboard kb = Keyboard.current;
-        if (kb == null || !kb.spaceKey.wasPressedThisFrame || dashCooldownLeft > 0f) return;
+        bool dashIstendi = kb != null && kb.spaceKey.wasPressedThisFrame;
+#if UNITY_EDITOR
+        if (FragmanModu.DashTetikleTuket()) dashIstendi = true;
+#endif
+        if (!dashIstendi || dashCooldownLeft > 0f) return;
 
         // Dururken kaçınma nişan yönüne olsun.
         dashDirection = moveDir.sqrMagnitude > 0.0001f ? moveDir.normalized : aimDirection;
         dashTimeLeft = dashDuration;
-        dashCooldownLeft = dashCooldown + dashDuration;
+        dashAfterimageTimer = Mathf.Max(0.02f, dashAfterimageInterval);
+        SpawnDashAfterimage();
+        AudioManager.Cal(SesId.DashWhoosh, transform.position);
+        OnDash?.Invoke();
+
+        RunState run = RunState.Instance;
+        float reduction = run != null ? run.Sum(BuffId.DashCooldownPercent) : 0f;
+        float minFactor = Mathf.Clamp(minDashCooldownFactor, 0.1f, 1f);
+        float cooldownFactor = Mathf.Max(minFactor, 1f - reduction);
+        dashCooldownLeft = dashCooldown * cooldownFactor + dashDuration;
     }
 
     private void UpdateGravity()
@@ -205,5 +280,58 @@ public class PlayerController : MonoBehaviour
     {
         if (isoCamera == null) isoCamera = FindFirstObjectByType<IsometricCamera>();
         return isoCamera;
+    }
+
+    private void SpawnDashAfterimage()
+    {
+        if (VfxHavuzu.Instance == null) return;
+        VfxHavuzu.Instance.OynatDashSiluet(cachedMeshFilters, cachedSkinnedRenderers);
+    }
+
+    private void CacheModelMeshes()
+    {
+        Transform model = transform.Find("Model");
+        Transform kok = model != null ? model : transform;
+
+        MeshFilter[] tumFiltreler = kok.GetComponentsInChildren<MeshFilter>(true);
+        int statikAdet = 0;
+        for (int i = 0; i < tumFiltreler.Length; i++)
+        {
+            if (SiluetIcinUygunMu(tumFiltreler[i])) statikAdet++;
+        }
+
+        cachedMeshFilters = new MeshFilter[statikAdet];
+        int sIdx = 0;
+        for (int i = 0; i < tumFiltreler.Length; i++)
+        {
+            if (SiluetIcinUygunMu(tumFiltreler[i])) cachedMeshFilters[sIdx++] = tumFiltreler[i];
+        }
+
+        SkinnedMeshRenderer[] tumIskelet = kok.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        int iskeletAdet = 0;
+        for (int i = 0; i < tumIskelet.Length; i++)
+        {
+            if (SiluetIcinUygunMu(tumIskelet[i])) iskeletAdet++;
+        }
+
+        cachedSkinnedRenderers = new SkinnedMeshRenderer[iskeletAdet];
+        int kIdx = 0;
+        for (int i = 0; i < tumIskelet.Length; i++)
+        {
+            if (SiluetIcinUygunMu(tumIskelet[i])) cachedSkinnedRenderers[kIdx++] = tumIskelet[i];
+        }
+    }
+
+    private static bool SiluetIcinUygunMu(Component c)
+    {
+        if (c == null) return false;
+        if (c.GetComponent<TMP_Text>() != null || c.GetComponent<TextMesh>() != null) return false;
+        if (c.GetComponentInParent<AyakAltiGostergesi>() != null
+            || c.GetComponentInParent<EnemyHealthBar>() != null
+            || c.GetComponentInParent<TelegraphIndicator>() != null)
+        {
+            return false;
+        }
+        return true;
     }
 }

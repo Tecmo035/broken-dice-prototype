@@ -1,0 +1,322 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70e09b4aedac5c242b434e71099f2351, type: 3}
+  m_Name: DekorKiti_Mahzen
+  m_EditorClassIdentifier: Assembly-CSharp::DekorKiti
+  alanAdi: Mahzen
+  girdiler:
+  - ad: Mahzen_Derinlik_KirikMerdiven
+    model: {fileID: 919132149155446097, guid: 6c214280b523f1b429cbcab2af0d0b54, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 3, y: 4.6}
+    yukseklik: 4.5
+    agirlik: 0.6
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Derinlik_KuyuAgzi
+    model: {fileID: 919132149155446097, guid: d5dfaa15e290e5d40a8ed10633db2f32, type: 3}
+    prefab: {fileID: 0}
+    kategori: 11
+    ayakIzi: {x: 2, y: 2}
+    yukseklik: 2.05
+    agirlik: 0.8
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Isik_AyakliMesale
+    model: {fileID: 919132149155446097, guid: c2992db351b06e94f88d59b44601d324, type: 3}
+    prefab: {fileID: 8625055571144156966, guid: a9b9c06904c82e043aa532745e44af93, type: 3}
+    kategori: 9
+    ayakIzi: {x: 0.6, y: 0.6}
+    yukseklik: 1.25
+    agirlik: 1
+    isikRengi: {r: 0.30980393, g: 0.8392157, b: 0.5411765, a: 1}
+    altTur: 
+  - ad: Mahzen_Isik_DuvarMesalesi
+    model: {fileID: 919132149155446097, guid: dbe80aead24e7a2409a1adf68ef89361, type: 3}
+    prefab: {fileID: 4317604255607662071, guid: 7dbbd9ef842574c43b0826d0fa2b5857, type: 3}
+    kategori: 9
+    ayakIzi: {x: 0.4, y: 0.6}
+    yukseklik: 1.15
+    agirlik: 1
+    isikRengi: {r: 0.30980393, g: 0.8392157, b: 0.5411765, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarAlcak_Moloz_v1
+    model: {fileID: 919132149155446097, guid: 2eae51b7adf47e447971be381be4cfa5, type: 3}
+    prefab: {fileID: 0}
+    kategori: 1
+    ayakIzi: {x: 2.6, y: 1}
+    yukseklik: 0.76
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarAlcak_Moloz_v2
+    model: {fileID: 919132149155446097, guid: 080cf421b70839c4f9649a86c99433df, type: 3}
+    prefab: {fileID: 0}
+    kategori: 1
+    ayakIzi: {x: 2.8, y: 1.05}
+    yukseklik: 0.72
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarYuksek_HucreParmaklik
+    model: {fileID: 919132149155446097, guid: 933eb1ca9da412b47ab3e2bfd94a154b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 1.6}
+    yukseklik: 5
+    agirlik: 0.8
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarYuksek_Kemer
+    model: {fileID: 919132149155446097, guid: 0e599892a5193cf41a7f117d26fd4994, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4.5, y: 2.2}
+    yukseklik: 7
+    agirlik: 0.7
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarYuksek_TasDuvar_v1
+    model: {fileID: 919132149155446097, guid: 11772dfc61377f74a9422fe7149557b9, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 1.5}
+    yukseklik: 7
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarYuksek_TasDuvar_v2
+    model: {fileID: 919132149155446097, guid: aac3b92287c9c0b41b95ed2d93a67a9d, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 1.5}
+    yukseklik: 7
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarYuksek_TasDuvar_v3
+    model: {fileID: 919132149155446097, guid: f450d9cb80132684ab0d9455a5a5e517, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 1.5}
+    yukseklik: 7
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_KenarYuksek_TasDuvar_v4
+    model: {fileID: 919132149155446097, guid: 83c015d85a5f62049ad94ae82f80ce9c, type: 3}
+    prefab: {fileID: 0}
+    kategori: 0
+    ayakIzi: {x: 4, y: 2}
+    yukseklik: 6.8
+    agirlik: 0.85
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Kopru_TasParca
+    model: {fileID: 919132149155446097, guid: 7b474728ff6dae24196bc027fe3f528b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 12
+    ayakIzi: {x: 2, y: 1}
+    yukseklik: 1.98
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_DevrikSandik
+    model: {fileID: 919132149155446097, guid: 4ce6e3cb6c6835a4b800a47f9f08cf6b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.15, y: 0.95}
+    yukseklik: 0.82
+    agirlik: 0.9
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_Fici_v1
+    model: {fileID: 919132149155446097, guid: 7b641ad74ecc9d543b9327cf688accea, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.82, y: 0.8}
+    yukseklik: 0.94
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_Fici_v2
+    model: {fileID: 919132149155446097, guid: 844623b8057eabd4290a930d5ee58596, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.15, y: 0.9}
+    yukseklik: 0.72
+    agirlik: 0.9
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_Kafatasi
+    model: {fileID: 919132149155446097, guid: 1dc90a3e29596a54dbfa01014fe6214e, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.56, y: 0.52}
+    yukseklik: 0.28
+    agirlik: 1.2
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_KemikYigini
+    model: {fileID: 919132149155446097, guid: bc151bcdee8ebf0489bf9a0dc0dee74b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.95, y: 0.85}
+    yukseklik: 0.46
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_KirikHeykel
+    model: {fileID: 919132149155446097, guid: cce4ae5b620551a4ea4bffd3a6e534cd, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.6, y: 1.1}
+    yukseklik: 1.02
+    agirlik: 0.8
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_KirikSutun
+    model: {fileID: 919132149155446097, guid: 431757123fa0c394d9bab5704e5d6020, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 1.25, y: 1.05}
+    yukseklik: 1.06
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_OyunAlani_MumKumesi
+    model: {fileID: 919132149155446097, guid: 037ae03df20ed5e44835415992940b2c, type: 3}
+    prefab: {fileID: 0}
+    kategori: 7
+    ayakIzi: {x: 0.6, y: 0.55}
+    yukseklik: 0.39
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Sarkan_Kafes
+    model: {fileID: 919132149155446097, guid: 829f7b3ccfa7cfb4c8cca22d33b0b1e3, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 2.6
+    agirlik: 0.7
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Sarkan_OrumcekAgi
+    model: {fileID: 919132149155446097, guid: 8a456183cf947df46aa9fae41a3320a2, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 1.4, y: 1.4}
+    yukseklik: 1.45
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Sarkan_Sarkit_v1
+    model: {fileID: 919132149155446097, guid: fb6c35c2715e75d409a4adbe51663f9b, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 1.2, y: 1.1}
+    yukseklik: 2.85
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Sarkan_Sarkit_v2
+    model: {fileID: 919132149155446097, guid: dea1ab2d9dede87498fa36c6f16e649e, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 1.5, y: 1.25}
+    yukseklik: 2.35
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Sarkan_Zincir
+    model: {fileID: 919132149155446097, guid: bf6bacd1e310e3044a6cddfeb45b43d3, type: 3}
+    prefab: {fileID: 0}
+    kategori: 6
+    ayakIzi: {x: 0.4, y: 0.4}
+    yukseklik: 3
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Tehlike_Cukur
+    model: {fileID: 919132149155446097, guid: 168d5a5475477cf48a6d32bcb6896d14, type: 3}
+    prefab: {fileID: 0}
+    kategori: 4
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 1.5
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Ucurum_Kenar_diskose
+    model: {fileID: 919132149155446097, guid: 759857aaf6b77094199d9550f191e62d, type: 3}
+    prefab: {fileID: 0}
+    kategori: 3
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 6
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: DisKose
+  - ad: Mahzen_Ucurum_Kenar_duz
+    model: {fileID: 919132149155446097, guid: f7023fca75fbd5749a6a785dbf89c1af, type: 3}
+    prefab: {fileID: 0}
+    kategori: 3
+    ayakIzi: {x: 1, y: 0.6}
+    yukseklik: 6
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: Duz
+  - ad: Mahzen_Ucurum_Kenar_ickose
+    model: {fileID: 919132149155446097, guid: 6b95d3bc1207d8447bc347a7a768a935, type: 3}
+    prefab: {fileID: 0}
+    kategori: 3
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 6
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: IcKose
+  - ad: Mahzen_Zemin_Karo_v1
+    model: {fileID: 919132149155446097, guid: 5bad377bdbfd1c84a93f57780ffe6280, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.2
+    agirlik: 3
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Zemin_Karo_v2
+    model: {fileID: 919132149155446097, guid: e0bd26abc8cd73143afa9aecaa88ff67, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.2
+    agirlik: 1.5
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Zemin_Karo_v3
+    model: {fileID: 919132149155446097, guid: b04022c4d7ec38a428ae294025d5c024, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.2
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 
+  - ad: Mahzen_Zemin_KirikKenar
+    model: {fileID: 919132149155446097, guid: dfe0eb13c735ead4db55c1a28825a9ef, type: 3}
+    prefab: {fileID: 0}
+    kategori: 10
+    ayakIzi: {x: 1, y: 1}
+    yukseklik: 0.28
+    agirlik: 1
+    isikRengi: {r: 0.31, g: 0.839, b: 0.541, a: 1}
+    altTur: 

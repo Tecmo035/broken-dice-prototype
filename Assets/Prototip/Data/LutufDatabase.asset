@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480a13370386d9948ab2f743d6c3f1f1, type: 3}
+  m_Name: LutufDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::LutufDatabase
+  all:
+  - {fileID: 11400000, guid: 3e6239da1d79cea4e8257b37f6b005ac, type: 2}
+  - {fileID: 11400000, guid: b329e3e6fad14494abf20da401d43f5d, type: 2}
+  - {fileID: 11400000, guid: cdf8189b2ffb84246b619668c4fc77c0, type: 2}
+  - {fileID: 11400000, guid: 78539b420be865b4e9eb65c324ec512d, type: 2}
+  - {fileID: 11400000, guid: 46d6a7c8f0a59ea4e9ef4aa4671da7ab, type: 2}
+  - {fileID: 11400000, guid: 5a6ad86e9d760864c9d4c263903d9c9c, type: 2}
+  - {fileID: 11400000, guid: 827c1563f47167345a6fcab4d9a96101, type: 2}
+  - {fileID: 11400000, guid: ab7e1d988e286f64492695000f3dfc07, type: 2}
+  - {fileID: 11400000, guid: 6e6998bb4fd41974dbfbe395152564ef, type: 2}
+  - {fileID: 11400000, guid: f1036afad36ac0147ab2d82ae7826971, type: 2}
+  - {fileID: 11400000, guid: 138763d13f13dd746a575b8dd2e4fe67, type: 2}
+  - {fileID: 11400000, guid: a9b746e413ae02146b7b66be7bf7a426, type: 2}
+  - {fileID: 11400000, guid: 9ca9b87a26895dc44a111655f30972ec, type: 2}
+  - {fileID: 11400000, guid: d841f406058b5ea4497931eab6eba324, type: 2}
+  - {fileID: 11400000, guid: 6d263d29b5c48b34b8687913b7f7ca6f, type: 2}
+  - {fileID: 11400000, guid: ac02ea5387b6e2d4d93025108768d69b, type: 2}
+  - {fileID: 11400000, guid: b660c99a4bc9f5447beb8123616af0d0, type: 2}
+  - {fileID: 11400000, guid: 266810e5d046d7648a92bc9b375635a0, type: 2}
+  - {fileID: 11400000, guid: 1bd6f38806b97ae4aa2542dc37b76aae, type: 2}
+  - {fileID: 11400000, guid: 8b365525fcfd6ef4eae8ceefb8055987, type: 2}

@@ -1,0 +1,29 @@
+{
+  "fps": 30,
+  "klipler": [
+    {
+      "ad": "Idle",
+      "bas": 0,
+      "bit": 119,
+      "dongu": true
+    },
+    {
+      "ad": "Idle_Var1",
+      "bas": 121,
+      "bit": 210,
+      "dongu": false
+    },
+    {
+      "ad": "Idle_Var2",
+      "bas": 212,
+      "bit": 301,
+      "dongu": false
+    },
+    {
+      "ad": "Talk",
+      "bas": 303,
+      "bit": 342,
+      "dongu": false
+    }
+  ]
+}
